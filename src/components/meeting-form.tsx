@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { format, getDay } from "date-fns";
 import {
@@ -71,14 +71,17 @@ export default function MeetingForm() {
     "congregationName",
     ""
   );
+  
   const [meetingMode, setMeetingMode] = useLocalStorage(
     "meetingMode",
     "zoom"
   );
+
   const [attendees, setAttendees] = useLocalStorage<Attendee[]>(
     "attendees",
     createInitialAttendees()
   );
+
   const [knownNames, setKnownNames] = useLocalStorage<string[]>(
     "knownNames",
     []
@@ -122,13 +125,14 @@ export default function MeetingForm() {
   };
 
   const generateMessage = () => {
-    const dateString = format(date, "EEEE, MMMM d, yyyy");
-    const modeEmoji = meetingMode === "hall" ? "⛪️" : "💻";
-    const modeText = meetingMode === "hall" ? "Kingdom Hall" : "Zoom";
+    const dateString = format(date, "EEEE, d MMM yyyy");
+    const modeEmoji = meetingMode === 'hall' ? '⛪️' : '💻';
+    const modeText = meetingMode === 'hall' ? 'Kingdom Hall' : 'Zoom';
+    const meetingEmoji = meetingType === 'Weekend' ? '🕊️' : '📖';
 
     let message = `*${congregationName}*\n`;
-    message += `*${meetingType} Meeting Attendance*\n`;
-    message += `${modeEmoji} ${dateString} - ${modeText}\n\n`;
+    message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
+    message += `${modeEmoji} ${modeText} Attendance\n\n`;
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
     const filledAttendees = attendees.filter(p => p.name.trim() !== '' && p.count > 0);
@@ -164,7 +168,7 @@ export default function MeetingForm() {
         </CardHeader>
         <CardContent className="space-y-6">
            <datalist id="known-names">
-            {knownNames.map((name) => (
+            {isClient && knownNames.map((name) => (
               <option key={name} value={name} />
             ))}
           </datalist>
@@ -335,3 +339,5 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
