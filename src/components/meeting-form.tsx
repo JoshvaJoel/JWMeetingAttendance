@@ -216,6 +216,11 @@ export default function MeetingForm() {
 
           <div>
             <Label className="text-lg font-medium">Attendance</Label>
+            <datalist id="known-names">
+              {knownNames.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <div className="mt-2 rounded-lg border">
               <Table>
                 <TableHeader>
@@ -226,11 +231,6 @@ export default function MeetingForm() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <datalist id="known-names">
-                    {knownNames.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
                   {attendees.map((person) => (
                     <TableRow key={person.id}>
                       <TableCell>
