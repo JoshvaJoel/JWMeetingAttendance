@@ -1,34 +1,52 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 function useLocalStorage<T>(key: string, initialValue: T) {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  const isMounted = useRef(false);
 
-  useEffect(() => {
+  const [storedValue, setStoredValue] = useState(() => {
+    // This function is only executed on the initial render.
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
     try {
       const item = window.localStorage.getItem(key);
-      if (item) {
-        setStoredValue(JSON.parse(item));
-      } else {
-        window.localStorage.setItem(key, JSON.stringify(initialValue));
-        setStoredValue(initialValue);
-      }
+      return item ? JSON.parse(item) : initialValue;
     } catch (error) {
       console.error(error);
-      setStoredValue(initialValue);
+      return initialValue;
     }
-  }, [key, initialValue]);
+  });
   
   const setValue = useCallback((value: T | ((val: T) => T)) => {
     try {
       const valueToStore = value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      }
     } catch (error) {
       console.error(error);
     }
   }, [key, storedValue]);
+
+  useEffect(() => {
+    if (!isMounted.current) {
+        isMounted.current = true;
+        return;
+    }
+
+    try {
+        const item = window.localStorage.getItem(key);
+        const currentValue = item ? JSON.parse(item) : initialValue;
+        if (JSON.stringify(currentValue) !== JSON.stringify(storedValue)) {
+            window.localStorage.setItem(key, JSON.stringify(storedValue));
+        }
+    } catch (error) {
+        console.error(error);
+    }
+  }, [key, storedValue, initialValue]);
 
 
   return [storedValue, setValue] as const;
