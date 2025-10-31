@@ -1,26 +1,31 @@
 "use client";
 
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
-// This is a helper function to determine if we are on the server or client
 const isServer = typeof window === 'undefined';
 
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
   
-  const [storedValue, setStoredValue] = useState<T>(() => {
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
+
+  useEffect(() => {
     if (isServer) {
-      return initialValue;
+      return;
     }
     try {
       const item = window.localStorage.getItem(key);
-      // If the item doesn't exist in localStorage, use the initialValue.
-      // This is key for initialization logic.
-      return item ? JSON.parse(item) : initialValue;
+      if (item) {
+        setStoredValue(JSON.parse(item));
+      } else {
+        // This is the key part: if no item, we set the initialValue in localStorage.
+        window.localStorage.setItem(key, JSON.stringify(initialValue));
+        setStoredValue(initialValue);
+      }
     } catch (error) {
-      console.warn(`Error reading localStorage key “${key}”:`, error);
-      return initialValue;
+      console.warn(`Error reading or setting localStorage key “${key}”:`, error);
+      setStoredValue(initialValue);
     }
-  });
+  }, [key, initialValue]);
 
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
@@ -29,7 +34,6 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
         return;
       }
       try {
-        // Allow value to be a function so we have same API as useState
         const valueToStore = value instanceof Function ? value(storedValue) : value;
         setStoredValue(valueToStore);
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
@@ -44,5 +48,3 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
 }
 
 export default useLocalStorage;
-
-    
