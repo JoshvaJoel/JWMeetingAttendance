@@ -50,6 +50,15 @@ type Attendee = {
   count: number;
 };
 
+const createInitialAttendees = (): Attendee[] => {
+    return Array.from({ length: 15 }, (_, i) => ({
+      id: Date.now() + i,
+      name: "",
+      count: 1,
+    }));
+};
+
+
 export default function MeetingForm() {
   const { toast } = useToast();
 
@@ -59,11 +68,11 @@ export default function MeetingForm() {
   );
   const [meetingMode, setMeetingMode] = useLocalStorage(
     "meetingMode",
-    "hall"
+    "zoom"
   );
   const [attendees, setAttendees] = useLocalStorage<Attendee[]>(
     "attendees",
-    [{ id: Date.now(), name: "", count: 1 }]
+    createInitialAttendees()
   );
   const [knownNames, setKnownNames] = useLocalStorage<string[]>(
     "knownNames",
@@ -117,12 +126,12 @@ export default function MeetingForm() {
     message += `${modeEmoji} ${dateString} - ${modeText}\n\n`;
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
-    if (attendees.some(p => p.name.trim() !== '')) {
+    const filledAttendees = attendees.filter(p => p.name.trim() !== '' && p.count > 0);
+
+    if (filledAttendees.length > 0) {
       message += `_Breakdown:_\n`;
-      attendees.forEach(p => {
-        if(p.name.trim() !== '') {
+      filledAttendees.forEach(p => {
            message += `- ${p.name}: ${p.count}\n`;
-        }
       });
     }
 
@@ -141,6 +150,11 @@ export default function MeetingForm() {
 
   return (
     <div className="w-full max-w-3xl space-y-8">
+       <datalist id="known-names">
+        {knownNames.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       <Card className="w-full shadow-lg">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">MeetingMate</CardTitle>
@@ -149,11 +163,6 @@ export default function MeetingForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <datalist id="known-names">
-            {knownNames.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="congregation">Congregation Name</Label>
@@ -204,15 +213,15 @@ export default function MeetingForm() {
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="hall" id="hall" />
-                  <Label htmlFor="hall" className="flex items-center gap-2 text-base">
-                    <Building className="h-5 w-5" /> Kingdom Hall
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
                   <RadioGroupItem value="zoom" id="zoom" />
                   <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
                     <Video className="h-5 w-5" /> Zoom
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="hall" id="hall" />
+                  <Label htmlFor="hall" className="flex items-center gap-2 text-base">
+                    <Building className="h-5 w-5" /> Kingdom Hall
                   </Label>
                 </div>
               </RadioGroup>
@@ -225,14 +234,16 @@ export default function MeetingForm() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[60%]">Name</TableHead>
+                    <TableHead className="w-[10%]">S. No.</TableHead>
+                    <TableHead className="w-[50%]">Name</TableHead>
                     <TableHead>Count</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {attendees.map((person) => (
+                  {attendees.map((person, index) => (
                     <TableRow key={person.id}>
+                       <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell>
                         <Input
                           placeholder="Family name or individual"
@@ -261,6 +272,7 @@ export default function MeetingForm() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleRemoveRow(person.id)}
+                          disabled={attendees.length <= 1}
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
