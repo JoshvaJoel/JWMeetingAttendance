@@ -248,7 +248,7 @@ export default function MeetingForm() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {attendees.map((person, index) => (
+                  {isClient && attendees.map((person, index) => (
                     <TableRow key={person.id}>
                        <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell>
@@ -295,7 +295,7 @@ export default function MeetingForm() {
                 Add Row
               </Button>
               <div className="text-right font-bold text-lg">
-                Total: {totalAttendance}
+                Total: {isClient ? totalAttendance : 0}
               </div>
             </div>
           </div>
@@ -335,5 +335,3 @@ export default function MeetingForm() {
     </div>
   );
 }
-
-    
