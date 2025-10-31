@@ -4,10 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 
 const isServer = typeof window === 'undefined';
 
+// This is a modified version of the useLocalStorage hook that is safe for SSR
+// It will only read from localStorage on the client side after the component has mounted.
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
   
   const [storedValue, setStoredValue] = useState<T>(initialValue);
 
+  // Effect to read from localStorage on the client
   useEffect(() => {
     if (isServer) {
       return;
@@ -16,16 +19,12 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       const item = window.localStorage.getItem(key);
       if (item) {
         setStoredValue(JSON.parse(item));
-      } else {
-        // This is the key part: if no item, we set the initialValue in localStorage.
-        window.localStorage.setItem(key, JSON.stringify(initialValue));
-        setStoredValue(initialValue);
       }
     } catch (error) {
-      console.warn(`Error reading or setting localStorage key “${key}”:`, error);
-      setStoredValue(initialValue);
+      console.warn(`Error reading localStorage key “${key}”:`, error);
     }
-  }, [key, initialValue]);
+  }, [key]);
+
 
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
@@ -34,8 +33,11 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
         return;
       }
       try {
+        // Allow value to be a function so we have same API as useState
         const valueToStore = value instanceof Function ? value(storedValue) : value;
+        // Save state
         setStoredValue(valueToStore);
+        // Save to local storage
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       } catch (error) {
         console.error(`Error setting localStorage key “${key}”:`, error);

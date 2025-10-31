@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect } from "react";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { format, getDay } from "date-fns";
 import {
@@ -79,8 +79,20 @@ export default function MeetingForm() {
 
   const [attendees, setAttendees] = useLocalStorage<Attendee[]>(
     "attendees",
-    createInitialAttendees()
+    []
   );
+
+  // This effect ensures that on the first client-side render, if attendees are empty,
+  // we populate them with the default 15 rows.
+  useEffect(() => {
+    if (isClient && attendees.length === 0) {
+      setAttendees(createInitialAttendees());
+    }
+    // We only want this to run when isClient becomes true and attendees might be empty.
+    // Adding attendees to dependency array would cause a loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClient, setAttendees]);
+
 
   const [knownNames, setKnownNames] = useLocalStorage<string[]>(
     "knownNames",
