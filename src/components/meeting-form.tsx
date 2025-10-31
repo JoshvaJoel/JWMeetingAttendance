@@ -149,6 +149,11 @@ export default function MeetingForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          <datalist id="known-names">
+            {knownNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="congregation">Congregation Name</Label>
@@ -216,11 +221,6 @@ export default function MeetingForm() {
 
           <div>
             <Label className="text-lg font-medium">Attendance</Label>
-            <datalist id="known-names">
-              {knownNames.map((name) => (
-                <option key={name} value={name} />
-              ))}
-            </datalist>
             <div className="mt-2 rounded-lg border">
               <Table>
                 <TableHeader>

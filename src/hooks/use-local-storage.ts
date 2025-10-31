@@ -1,35 +1,37 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 function useLocalStorage<T>(key: string, initialValue: T) {
-  const [value, setValue] = useState<T>(initialValue);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
 
   useEffect(() => {
     try {
       const item = window.localStorage.getItem(key);
       if (item) {
-        setValue(JSON.parse(item));
+        setStoredValue(JSON.parse(item));
+      } else {
+        window.localStorage.setItem(key, JSON.stringify(initialValue));
+        setStoredValue(initialValue);
       }
     } catch (error) {
       console.error(error);
-      setValue(initialValue);
+      setStoredValue(initialValue);
     }
-    setIsInitialized(true);
   }, [key, initialValue]);
-
-  useEffect(() => {
-    if (isInitialized) {
-      try {
-        window.localStorage.setItem(key, JSON.stringify(value));
-      } catch (error) {
-        console.error(error);
-      }
+  
+  const setValue = useCallback((value: T | ((val: T) => T)) => {
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
+    } catch (error) {
+      console.error(error);
     }
-  }, [key, value, isInitialized]);
+  }, [key, storedValue]);
 
-  return [value, setValue] as const;
+
+  return [storedValue, setValue] as const;
 }
 
 export default useLocalStorage;
