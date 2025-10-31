@@ -61,6 +61,11 @@ const createInitialAttendees = (): Attendee[] => {
 
 export default function MeetingForm() {
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const [congregationName, setCongregationName] = useLocalStorage(
     "congregationName",
@@ -150,11 +155,6 @@ export default function MeetingForm() {
 
   return (
     <div className="w-full max-w-3xl space-y-8">
-       <datalist id="known-names">
-        {knownNames.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
       <Card className="w-full shadow-lg">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">MeetingMate</CardTitle>
@@ -163,6 +163,11 @@ export default function MeetingForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+           <datalist id="known-names">
+            {knownNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="congregation">Congregation Name</Label>
@@ -207,24 +212,26 @@ export default function MeetingForm() {
             </div>
             <div className="space-y-2">
               <Label>Meeting Mode</Label>
-              <RadioGroup
-                value={meetingMode}
-                onValueChange={setMeetingMode}
-                className="flex items-center space-x-4 pt-2"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="zoom" id="zoom" />
-                  <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
-                    <Video className="h-5 w-5" /> Zoom
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="hall" id="hall" />
-                  <Label htmlFor="hall" className="flex items-center gap-2 text-base">
-                    <Building className="h-5 w-5" /> Kingdom Hall
-                  </Label>
-                </div>
-              </RadioGroup>
+              {isClient && (
+                <RadioGroup
+                  value={meetingMode}
+                  onValueChange={setMeetingMode}
+                  className="flex items-center space-x-4 pt-2"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="zoom" id="zoom" />
+                    <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
+                      <Video className="h-5 w-5" /> Zoom
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="hall" id="hall" />
+                    <Label htmlFor="hall" className="flex items-center gap-2 text-base">
+                      <Building className="h-5 w-5" /> Kingdom Hall
+                    </Label>
+                  </div>
+                </RadioGroup>
+              )}
             </div>
           </div>
 
@@ -328,3 +335,5 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
