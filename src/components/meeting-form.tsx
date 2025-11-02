@@ -118,8 +118,8 @@ export default function MeetingForm() {
 
     if (filledAttendees.length > 0) {
       message += `_Breakdown:_\n`;
-      filledAttendees.forEach(p => {
-        message += `- ${p.name}: ${p.count}\n`;
+      filledAttendees.forEach((p, index) => {
+        message += `${index + 1}. ${p.name}: ${p.count}\n`;
       });
     }
 
