@@ -54,7 +54,7 @@ const createInitialAttendees = (): Attendee[] => {
   return Array.from({ length: 15 }, (_, i) => ({
     id: Date.now() + i,
     name: "",
-    count: 1,
+    count: 0,
   }));
 };
 
@@ -64,7 +64,9 @@ export default function MeetingForm() {
   // Initialize with the desired defaults
   const [congregationName, setCongregationName] = useState("");
   const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
-  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees());
+  const [attendees, setAttendees] = useState<Attendee[]>(
+    createInitialAttendees()
+  );
   const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
 
@@ -81,7 +83,7 @@ export default function MeetingForm() {
   }, [attendees]);
 
   const handleAddRow = () => {
-    setAttendees([...attendees, { id: Date.now(), name: "", count: 1 }]);
+    setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
   };
 
   const handleRemoveRow = (id: number) => {
@@ -249,7 +251,7 @@ export default function MeetingForm() {
                       <TableCell>
                         <Input
                           type="number"
-                          min="1"
+                          min="0"
                           value={person.count}
                           onChange={(e) =>
                             handleAttendeeChange(person.id, "count", Number(e.target.value))
