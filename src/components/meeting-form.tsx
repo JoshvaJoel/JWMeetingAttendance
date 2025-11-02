@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { format, getDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -60,116 +60,15 @@ const createInitialAttendees = (): Attendee[] => {
 
 export default function MeetingForm() {
   const { toast } = useToast();
-  const [isClient, setIsClient] = useState(false);
 
-  // Initialize with the desired defaults
-  // These will be the state values until useEffect runs and potentially changes them
   const [congregationName, setCongregationName] = useState("");
-  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom"); // Default is zoom
-  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees()); // Default is 15 rows
+  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
+  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees());
   const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
 
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
-
-  // This effect runs once on the client to load data from localStorage
-  // It will update the state only if valid data is found
-  useEffect(() => {
-    // Mark as client-side now
-    setIsClient(true);
-
-    try {
-      // Load Congregation Name
-      const storedCongregation = localStorage.getItem("congregationName");
-      if (storedCongregation) {
-        try {
-          setCongregationName(JSON.parse(storedCongregation));
-        } catch (e) {
-          console.error("Failed to parse congregationName", e);
-          // Do not update state if parsing fails, keep default ""
-        }
-      }
-
-      // Load Meeting Mode
-      const storedMode = localStorage.getItem("meetingMode");
-      if (storedMode) {
-        try {
-          const parsedMode = JSON.parse(storedMode);
-          // Only update if the parsed value is valid
-          if (parsedMode === 'zoom' || parsedMode === 'hall') {
-            setMeetingMode(parsedMode);
-          } else {
-             console.warn("Invalid meetingMode in localStorage, keeping default 'zoom'");
-             // Do not update state if value is invalid, keep default "zoom"
-          }
-        } catch (e) {
-          console.error("Failed to parse meetingMode", e);
-          // Do not update state if parsing fails, keep default "zoom"
-        }
-      } // If storedMode is null, do nothing, keep default "zoom"
-
-      // Load Attendees
-      const storedAttendees = localStorage.getItem("attendees");
-      if (storedAttendees) {
-        try {
-          const parsedAttendees = JSON.parse(storedAttendees);
-          // Only update if the parsed value is a non-empty array
-          if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
-            setAttendees(parsedAttendees);
-          } else {
-             console.warn("No valid attendees found in localStorage, keeping default 15 rows");
-             // Do not update state if array is empty or not an array, keep default 15 rows
-          }
-        } catch (e) {
-          console.error("Failed to parse attendees", e);
-          // Do not update state if parsing fails, keep default 15 rows
-        }
-      } // If storedAttendees is null, do nothing, keep default 15 rows
-
-      // Load Known Names
-      const storedKnownNames = localStorage.getItem("knownNames");
-      if (storedKnownNames) {
-        try {
-          setKnownNames(JSON.parse(storedKnownNames));
-        } catch (e) {
-          console.error("Failed to parse knownNames", e);
-          // Do not update state if parsing fails, keep default []
-        }
-      }
-
-    } catch (error) {
-      console.error("General error loading from localStorage", error);
-      // If there's a general error, do not update state, keep all defaults
-    }
-
-  }, []); // Empty dependency array ensures this runs only once on mount after component is client-side
-
-  // Effects to save state changes to localStorage
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("congregationName", JSON.stringify(congregationName));
-    }
-  }, [congregationName, isClient]);
-
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("meetingMode", JSON.stringify(meetingMode));
-    }
-  }, [meetingMode, isClient]);
-
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("attendees", JSON.stringify(attendees));
-    }
-  }, [attendees, isClient]);
-
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("knownNames", JSON.stringify(knownNames));
-    }
-  }, [knownNames, isClient]);
-
 
   const meetingType = useMemo(() => {
     const day = getDay(date);
@@ -237,14 +136,6 @@ export default function MeetingForm() {
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  // Optional: Render a simple message or nothing while checking if client-side
-  // This helps ensure the UI reflects the correct defaults immediately on the client
-  // The actual UI will hydrate with correct defaults once useEffect runs
-  if (!isClient) {
-    // Return a minimal placeholder or null to prevent server-render mismatch
-    return null; // Or a loading spinner if preferred
-  }
-
   return (
     <div className="w-full max-w-3xl space-y-8">
       <Card className="w-full shadow-lg">
@@ -306,7 +197,7 @@ export default function MeetingForm() {
               <Label>Meeting Mode</Label>
               <RadioGroup
                 value={meetingMode}
-                onValueChange={setMeetingMode}
+                onValueChange={(value: "zoom" | "hall") => setMeetingMode(value)}
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
