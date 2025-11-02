@@ -62,7 +62,6 @@ const createInitialAttendees = (): Attendee[] => {
 export default function MeetingForm() {
   const { toast } = useToast();
 
-  // Initialize with the desired defaults
   const [congregationName, setCongregationName] = useState("");
   const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
   const [attendees, setAttendees] = useState<Attendee[]>(
@@ -273,7 +272,7 @@ export default function MeetingForm() {
                           min="0"
                           value={person.count}
                           onChange={(e) =>
-                            handleAttendeeChange(id, "count", Number(e.target.value))
+                            handleAttendeeChange(person.id, "count", Number(e.target.value))
                           }
                           className="w-24 text-base"
                         />
