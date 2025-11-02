@@ -10,6 +10,8 @@ import {
   ClipboardCheck,
   Building,
   Video,
+  Copy,
+  Share2,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -140,6 +142,12 @@ export default function MeetingForm() {
       description: "Message copied to clipboard.",
     });
     setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const shareToWhatsApp = () => {
+    const encodedMessage = encodeURIComponent(generatedMessage);
+    const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+    window.open(whatsappUrl, "_blank");
   };
 
   return (
@@ -303,14 +311,18 @@ export default function MeetingForm() {
               className="h-48 text-base whitespace-pre-wrap"
             />
           </CardContent>
-          <CardFooter>
-            <Button onClick={copyToClipboard} className="w-full">
+          <CardFooter className="flex items-center gap-4">
+            <Button onClick={copyToClipboard} variant="outline" className="w-full">
               {isCopied ? (
-                <ClipboardCheck className="mr-2 h-4 w-4" />
+                <ClipboardCheck />
               ) : (
-                <Clipboard className="mr-2 h-4 w-4" />
+                <Copy />
               )}
-              {isCopied ? "Copied!" : "Copy to Clipboard"}
+              {isCopied ? "Copied" : "Copy Message"}
+            </Button>
+            <Button onClick={shareToWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90">
+               <Share2 />
+              Share to WhatsApp
             </Button>
           </CardFooter>
         </Card>
