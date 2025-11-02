@@ -61,6 +61,7 @@ const createInitialAttendees = (): Attendee[] => {
 export default function MeetingForm() {
   const { toast } = useToast();
 
+  // Initialize with the desired defaults
   const [congregationName, setCongregationName] = useState("");
   const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
   const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees());
@@ -114,10 +115,11 @@ export default function MeetingForm() {
     message += `${modeEmoji} ${modeText} Attendance\n\n`;
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
-    const filledAttendees = attendees.filter(p => p.name.trim() !== '' && p.count > 0);
+    const filledAttendees = attendees
+      .filter(p => p.name.trim() !== '' && p.count > 0)
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     if (filledAttendees.length > 0) {
-      message += `_Breakdown:_\n`;
       filledAttendees.forEach((p, index) => {
         message += `${index + 1}. ${p.name}: ${p.count}\n`;
       });
