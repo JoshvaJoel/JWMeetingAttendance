@@ -49,12 +49,13 @@ type Attendee = {
   count: number;
 };
 
+// Function to create 15 initial empty attendee rows
 const createInitialAttendees = (): Attendee[] => {
-    return Array.from({ length: 15 }, (_, i) => ({
-      id: Date.now() + i,
-      name: "",
-      count: 1,
-    }));
+  return Array.from({ length: 15 }, (_, i) => ({
+    id: Date.now() + i,
+    name: "",
+    count: 1,
+  }));
 };
 
 export default function MeetingForm() {
@@ -63,11 +64,12 @@ export default function MeetingForm() {
 
   // State initialization with defaults
   const [congregationName, setCongregationName] = useState("");
-  const [meetingMode, setMeetingMode] = useState("zoom");
+  // Default meeting mode is now 'zoom'
+  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
-  
+
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
 
@@ -81,21 +83,29 @@ export default function MeetingForm() {
 
       const storedMode = localStorage.getItem("meetingMode");
       if (storedMode) {
-        setMeetingMode(JSON.parse(storedMode));
+        // Attempt to load the stored mode, defaulting to 'zoom' if invalid or not found
+        const parsedMode = JSON.parse(storedMode);
+        if (parsedMode === 'zoom' || parsedMode === 'hall') {
+          setMeetingMode(parsedMode);
+        } else {
+          setMeetingMode('zoom'); // Fallback if stored value is corrupted
+        }
       } else {
-        setMeetingMode('zoom'); // Explicitly default to zoom if nothing is stored
+        // Explicitly default to zoom if nothing is stored
+        setMeetingMode('zoom');
       }
-      
+
       const storedAttendees = localStorage.getItem("attendees");
       if (storedAttendees) {
         const parsedAttendees = JSON.parse(storedAttendees);
-        // Ensure there's at least one row if stored data is empty
+        // Ensure parsed data is an array and has items, otherwise use initial 15
         if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
           setAttendees(parsedAttendees);
         } else {
           setAttendees(createInitialAttendees());
         }
       } else {
+        // Default to 15 rows if nothing is stored
         setAttendees(createInitialAttendees());
       }
 
@@ -109,9 +119,9 @@ export default function MeetingForm() {
       setMeetingMode('zoom');
       setAttendees(createInitialAttendees());
     }
-    
+
     setIsClient(true);
-  }, []);
+  }, []); // Empty dependency array ensures this runs only once on mount
 
   // Effects to save state changes to localStorage
   useEffect(() => {
@@ -131,7 +141,7 @@ export default function MeetingForm() {
       localStorage.setItem("attendees", JSON.stringify(attendees));
     }
   }, [attendees, isClient]);
-  
+
   useEffect(() => {
     if (isClient) {
       localStorage.setItem("knownNames", JSON.stringify(knownNames));
@@ -188,7 +198,7 @@ export default function MeetingForm() {
     if (filledAttendees.length > 0) {
       message += `_Breakdown:_\n`;
       filledAttendees.forEach(p => {
-           message += `- ${p.name}: ${p.count}\n`;
+        message += `- ${p.name}: ${p.count}\n`;
       });
     }
 
@@ -220,7 +230,7 @@ export default function MeetingForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-           <datalist id="known-names">
+          <datalist id="known-names">
             {knownNames.map((name) => (
               <option key={name} value={name} />
             ))}
@@ -305,7 +315,7 @@ export default function MeetingForm() {
                 <TableBody>
                   {attendees.map((person, index) => (
                     <TableRow key={person.id}>
-                       <TableCell className="font-medium">{index + 1}</TableCell>
+                      <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell>
                         <Input
                           placeholder="Family name or individual"
