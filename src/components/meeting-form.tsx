@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import useLocalStorage from "@/hooks/use-local-storage";
 import { format, getDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -58,38 +57,78 @@ const createInitialAttendees = (): Attendee[] => {
     }));
 };
 
-
 export default function MeetingForm() {
   const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const [congregationName, setCongregationName] = useLocalStorage(
-    "congregationName",
-    ""
-  );
-  
-  const [meetingMode, setMeetingMode] = useLocalStorage(
-    "meetingMode",
-    "zoom"
-  );
-
-  const [attendees, setAttendees] = useLocalStorage<Attendee[]>(
-    "attendees",
-    createInitialAttendees()
-  );
-
-  const [knownNames, setKnownNames] = useLocalStorage<string[]>(
-    "knownNames",
-    []
-  );
-
+  // State initialization with defaults
+  const [congregationName, setCongregationName] = useState("");
+  const [meetingMode, setMeetingMode] = useState("zoom");
+  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees());
+  const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
+  
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
+
+  // This effect runs once on the client to load data from localStorage
+  useEffect(() => {
+    setIsClient(true);
+
+    try {
+      const storedCongregation = localStorage.getItem("congregationName");
+      if (storedCongregation) {
+        setCongregationName(JSON.parse(storedCongregation));
+      }
+
+      const storedMode = localStorage.getItem("meetingMode");
+      if (storedMode) {
+        setMeetingMode(JSON.parse(storedMode));
+      }
+      
+      const storedAttendees = localStorage.getItem("attendees");
+      if (storedAttendees) {
+        const parsedAttendees = JSON.parse(storedAttendees);
+        // Ensure there's at least one row if stored data is empty
+        if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
+          setAttendees(parsedAttendees);
+        }
+      }
+
+      const storedKnownNames = localStorage.getItem("knownNames");
+      if (storedKnownNames) {
+        setKnownNames(JSON.parse(storedKnownNames));
+      }
+    } catch (error) {
+      console.error("Failed to parse from localStorage", error);
+    }
+  }, []);
+
+  // Effects to save state changes to localStorage
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem("congregationName", JSON.stringify(congregationName));
+    }
+  }, [congregationName, isClient]);
+
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem("meetingMode", JSON.stringify(meetingMode));
+    }
+  }, [meetingMode, isClient]);
+
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem("attendees", JSON.stringify(attendees));
+    }
+  }, [attendees, isClient]);
+  
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem("knownNames", JSON.stringify(knownNames));
+    }
+  }, [knownNames, isClient]);
+
 
   const meetingType = useMemo(() => {
     const day = getDay(date);
@@ -157,9 +196,8 @@ export default function MeetingForm() {
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  // This ensures that we don't try to render the localStorage-dependent UI on the server.
   if (!isClient) {
-    // You can return a loading skeleton here if you want
+    // Render nothing or a loading skeleton on the server
     return null;
   }
 
