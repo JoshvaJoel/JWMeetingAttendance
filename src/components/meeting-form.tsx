@@ -62,11 +62,11 @@ export default function MeetingForm() {
   const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
 
-  // State initialization with defaults
+  // Initialize with the desired defaults
+  // These will be the state values until useEffect runs and potentially changes them
   const [congregationName, setCongregationName] = useState("");
-  // Default meeting mode is now 'zoom'
-  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
-  const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom"); // Default is zoom
+  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees()); // Default is 15 rows
   const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
 
@@ -74,67 +74,76 @@ export default function MeetingForm() {
   const [isCopied, setIsCopied] = useState(false);
 
   // This effect runs once on the client to load data from localStorage
+  // It will update the state only if valid data is found
   useEffect(() => {
+    // Mark as client-side now
+    setIsClient(true);
+
     try {
       // Load Congregation Name
       const storedCongregation = localStorage.getItem("congregationName");
       if (storedCongregation) {
-        setCongregationName(JSON.parse(storedCongregation));
+        try {
+          setCongregationName(JSON.parse(storedCongregation));
+        } catch (e) {
+          console.error("Failed to parse congregationName", e);
+          // Do not update state if parsing fails, keep default ""
+        }
       }
 
-      // Load Meeting Mode - Ensure it's valid or default to 'zoom'
+      // Load Meeting Mode
       const storedMode = localStorage.getItem("meetingMode");
-      let parsedMode: "zoom" | "hall" = "zoom"; // Default value
       if (storedMode) {
         try {
-          const tempMode = JSON.parse(storedMode);
-          // Validate the parsed value
-          if (tempMode === 'zoom' || tempMode === 'hall') {
-            parsedMode = tempMode;
+          const parsedMode = JSON.parse(storedMode);
+          // Only update if the parsed value is valid
+          if (parsedMode === 'zoom' || parsedMode === 'hall') {
+            setMeetingMode(parsedMode);
+          } else {
+             console.warn("Invalid meetingMode in localStorage, keeping default 'zoom'");
+             // Do not update state if value is invalid, keep default "zoom"
           }
-        } catch (parseError) {
-          console.error("Failed to parse meetingMode from localStorage", parseError);
-          // If parsing fails, stick with the default 'zoom'
+        } catch (e) {
+          console.error("Failed to parse meetingMode", e);
+          // Do not update state if parsing fails, keep default "zoom"
         }
-      }
-      setMeetingMode(parsedMode); // Set the validated or default mode
+      } // If storedMode is null, do nothing, keep default "zoom"
 
-      // Load Attendees - Ensure we have 15 rows if none are stored or if they are invalid
+      // Load Attendees
       const storedAttendees = localStorage.getItem("attendees");
-      let parsedAttendees: Attendee[] = [];
       if (storedAttendees) {
         try {
-          const tempAttendees = JSON.parse(storedAttendees);
-          // Validate the parsed data: must be an array and have at least one item
-          if (Array.isArray(tempAttendees) && tempAttendees.length > 0) {
-            parsedAttendees = tempAttendees;
+          const parsedAttendees = JSON.parse(storedAttendees);
+          // Only update if the parsed value is a non-empty array
+          if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
+            setAttendees(parsedAttendees);
+          } else {
+             console.warn("No valid attendees found in localStorage, keeping default 15 rows");
+             // Do not update state if array is empty or not an array, keep default 15 rows
           }
-        } catch (parseError) {
-          console.error("Failed to parse attendees from localStorage", parseError);
-          // If parsing fails, fall back to creating 15 rows
+        } catch (e) {
+          console.error("Failed to parse attendees", e);
+          // Do not update state if parsing fails, keep default 15 rows
         }
-      }
-      // If parsedAttendees is still empty or invalid, create 15 initial rows
-      if (!parsedAttendees || parsedAttendees.length === 0) {
-        parsedAttendees = createInitialAttendees();
-      }
-      setAttendees(parsedAttendees);
+      } // If storedAttendees is null, do nothing, keep default 15 rows
 
       // Load Known Names
       const storedKnownNames = localStorage.getItem("knownNames");
       if (storedKnownNames) {
-        setKnownNames(JSON.parse(storedKnownNames));
+        try {
+          setKnownNames(JSON.parse(storedKnownNames));
+        } catch (e) {
+          console.error("Failed to parse knownNames", e);
+          // Do not update state if parsing fails, keep default []
+        }
       }
 
     } catch (error) {
       console.error("General error loading from localStorage", error);
-      // As a final fallback, set the defaults explicitly
-      setMeetingMode('zoom');
-      setAttendees(createInitialAttendees());
+      // If there's a general error, do not update state, keep all defaults
     }
 
-    setIsClient(true);
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, []); // Empty dependency array ensures this runs only once on mount after component is client-side
 
   // Effects to save state changes to localStorage
   useEffect(() => {
@@ -228,9 +237,12 @@ export default function MeetingForm() {
     setTimeout(() => setIsCopied(false), 2000);
   };
 
+  // Optional: Render a simple message or nothing while checking if client-side
+  // This helps ensure the UI reflects the correct defaults immediately on the client
+  // The actual UI will hydrate with correct defaults once useEffect runs
   if (!isClient) {
-    // Render nothing or a loading skeleton on the server to prevent hydration errors
-    return null;
+    // Return a minimal placeholder or null to prevent server-render mismatch
+    return null; // Or a loading spinner if preferred
   }
 
   return (
