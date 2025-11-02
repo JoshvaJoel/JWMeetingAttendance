@@ -64,6 +64,7 @@ export default function MeetingForm() {
 
   // State initialization with defaults
   const [congregationName, setCongregationName] = useState("");
+  // Default meeting mode is now 'zoom'
   const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [knownNames, setKnownNames] = useState<string[]>([]);
@@ -75,38 +76,59 @@ export default function MeetingForm() {
   // This effect runs once on the client to load data from localStorage
   useEffect(() => {
     try {
+      // Load Congregation Name
       const storedCongregation = localStorage.getItem("congregationName");
       if (storedCongregation) {
         setCongregationName(JSON.parse(storedCongregation));
       }
 
+      // Load Meeting Mode - Ensure it's valid or default to 'zoom'
       const storedMode = localStorage.getItem("meetingMode");
+      let parsedMode: "zoom" | "hall" = "zoom"; // Default value
       if (storedMode) {
-        const parsedMode = JSON.parse(storedMode);
-        if (parsedMode === 'zoom' || parsedMode === 'hall') {
-          setMeetingMode(parsedMode);
+        try {
+          const tempMode = JSON.parse(storedMode);
+          // Validate the parsed value
+          if (tempMode === 'zoom' || tempMode === 'hall') {
+            parsedMode = tempMode;
+          }
+        } catch (parseError) {
+          console.error("Failed to parse meetingMode from localStorage", parseError);
+          // If parsing fails, stick with the default 'zoom'
         }
       }
+      setMeetingMode(parsedMode); // Set the validated or default mode
 
+      // Load Attendees - Ensure we have 15 rows if none are stored or if they are invalid
       const storedAttendees = localStorage.getItem("attendees");
+      let parsedAttendees: Attendee[] = [];
       if (storedAttendees) {
-        const parsedAttendees = JSON.parse(storedAttendees);
-        if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
-          setAttendees(parsedAttendees);
-        } else {
-          setAttendees(createInitialAttendees());
+        try {
+          const tempAttendees = JSON.parse(storedAttendees);
+          // Validate the parsed data: must be an array and have at least one item
+          if (Array.isArray(tempAttendees) && tempAttendees.length > 0) {
+            parsedAttendees = tempAttendees;
+          }
+        } catch (parseError) {
+          console.error("Failed to parse attendees from localStorage", parseError);
+          // If parsing fails, fall back to creating 15 rows
         }
-      } else {
-        setAttendees(createInitialAttendees());
       }
+      // If parsedAttendees is still empty or invalid, create 15 initial rows
+      if (!parsedAttendees || parsedAttendees.length === 0) {
+        parsedAttendees = createInitialAttendees();
+      }
+      setAttendees(parsedAttendees);
 
+      // Load Known Names
       const storedKnownNames = localStorage.getItem("knownNames");
       if (storedKnownNames) {
         setKnownNames(JSON.parse(storedKnownNames));
       }
+
     } catch (error) {
-      console.error("Failed to parse from localStorage", error);
-      // If parsing fails, ensure defaults are set
+      console.error("General error loading from localStorage", error);
+      // As a final fallback, set the defaults explicitly
       setMeetingMode('zoom');
       setAttendees(createInitialAttendees());
     }
@@ -128,7 +150,7 @@ export default function MeetingForm() {
   }, [meetingMode, isClient]);
 
   useEffect(() => {
-    if (isClient && attendees.length > 0) {
+    if (isClient) {
       localStorage.setItem("attendees", JSON.stringify(attendees));
     }
   }, [attendees, isClient]);
@@ -207,7 +229,7 @@ export default function MeetingForm() {
   };
 
   if (!isClient) {
-    // Render nothing on the server to prevent hydration errors
+    // Render nothing or a loading skeleton on the server to prevent hydration errors
     return null;
   }
 
@@ -272,7 +294,7 @@ export default function MeetingForm() {
               <Label>Meeting Mode</Label>
               <RadioGroup
                 value={meetingMode}
-                onValueChange={(value: "zoom" | "hall") => setMeetingMode(value)}
+                onValueChange={setMeetingMode}
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
@@ -391,3 +413,5 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
