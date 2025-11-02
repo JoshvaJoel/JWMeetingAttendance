@@ -144,7 +144,9 @@ export default function MeetingForm() {
     <div className="w-full max-w-3xl space-y-8">
       <Card className="w-full shadow-lg">
         <CardHeader>
-          <CardTitle className="text-3xl font-headline">MeetingMate</CardTitle>
+          <CardTitle className="text-3xl font-headline">
+            Meeting Attendance
+          </CardTitle>
           <CardDescription>
             Attendance Reporting Made Easy
           </CardDescription>
