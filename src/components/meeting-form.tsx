@@ -49,9 +49,9 @@ type Attendee = {
   count: number;
 };
 
-// Function to create 15 initial empty attendee rows
+// Function to create 10 initial empty attendee rows
 const createInitialAttendees = (): Attendee[] => {
-  return Array.from({ length: 15 }, (_, i) => ({
+  return Array.from({ length: 10 }, (_, i) => ({
     id: Date.now() + i,
     name: "",
     count: 0,
