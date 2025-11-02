@@ -6,11 +6,10 @@ import {
   Calendar as CalendarIcon,
   PlusCircle,
   Trash2,
-  Clipboard,
+  Copy,
   ClipboardCheck,
   Building,
   Video,
-  Copy,
   Share2,
 } from "lucide-react";
 
