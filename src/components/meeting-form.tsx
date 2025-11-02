@@ -67,7 +67,6 @@ export default function MeetingForm() {
   const [attendees, setAttendees] = useState<Attendee[]>(
     createInitialAttendees()
   );
-  const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
 
   const [generatedMessage, setGeneratedMessage] = useState("");
@@ -100,17 +99,20 @@ export default function MeetingForm() {
     );
   };
 
-  const handleNameBlur = (name: string) => {
-    if (name && !knownNames.includes(name)) {
-      setKnownNames([...knownNames, name].sort());
-    }
-  };
-
   const generateMessage = () => {
+    if (!congregationName.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Required Field",
+        description: "Please enter the Congregation Name.",
+      });
+      return;
+    }
+
     const dateString = format(date, "EEEE, d MMM yyyy");
-    const modeEmoji = meetingMode === 'hall' ? '⛪️' : '💻';
-    const modeText = meetingMode === 'hall' ? 'Kingdom Hall' : 'Zoom';
-    const meetingEmoji = meetingType === 'Weekend' ? '🕊️' : '📖';
+    const modeEmoji = meetingMode === "hall" ? "⛪️" : "💻";
+    const modeText = meetingMode === "hall" ? "Kingdom Hall" : "Zoom";
+    const meetingEmoji = meetingType === "Weekend" ? "🕊️" : "📖";
 
     let message = `*${congregationName}*\n`;
     message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
@@ -118,7 +120,7 @@ export default function MeetingForm() {
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
     const filledAttendees = attendees
-      .filter(p => p.name.trim() !== '' && p.count > 0)
+      .filter((p) => p.name.trim() !== "" && p.count > 0)
       .sort((a, b) => a.name.localeCompare(b.name));
 
     if (filledAttendees.length > 0) {
@@ -152,20 +154,16 @@ export default function MeetingForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <datalist id="known-names">
-            {knownNames.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="congregation">Congregation Name</Label>
               <Input
                 id="congregation"
-                placeholder="e.g., Northwood Congregation"
+                placeholder="Chetpet Congregation"
                 value={congregationName}
                 onChange={(e) => setCongregationName(e.target.value)}
                 className="text-base"
+                required
               />
             </div>
             <div className="space-y-2">
@@ -245,8 +243,6 @@ export default function MeetingForm() {
                           onChange={(e) =>
                             handleAttendeeChange(person.id, "name", e.target.value)
                           }
-                          onBlur={(e) => handleNameBlur(e.target.value)}
-                          list="known-names"
                           className="text-base"
                         />
                       </TableCell>
