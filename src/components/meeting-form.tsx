@@ -79,20 +79,8 @@ export default function MeetingForm() {
 
   const [attendees, setAttendees] = useLocalStorage<Attendee[]>(
     "attendees",
-    []
+    createInitialAttendees()
   );
-
-  // This effect ensures that on the first client-side render, if attendees are empty,
-  // we populate them with the default 15 rows.
-  useEffect(() => {
-    if (isClient && attendees.length === 0) {
-      setAttendees(createInitialAttendees());
-    }
-    // We only want this to run when isClient becomes true and attendees might be empty.
-    // Adding attendees to dependency array would cause a loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isClient, setAttendees]);
-
 
   const [knownNames, setKnownNames] = useLocalStorage<string[]>(
     "knownNames",
@@ -169,6 +157,12 @@ export default function MeetingForm() {
     setTimeout(() => setIsCopied(false), 2000);
   };
 
+  // This ensures that we don't try to render the localStorage-dependent UI on the server.
+  if (!isClient) {
+    // You can return a loading skeleton here if you want
+    return null;
+  }
+
   return (
     <div className="w-full max-w-3xl space-y-8">
       <Card className="w-full shadow-lg">
@@ -180,7 +174,7 @@ export default function MeetingForm() {
         </CardHeader>
         <CardContent className="space-y-6">
            <datalist id="known-names">
-            {isClient && knownNames.map((name) => (
+            {knownNames.map((name) => (
               <option key={name} value={name} />
             ))}
           </datalist>
@@ -228,26 +222,24 @@ export default function MeetingForm() {
             </div>
             <div className="space-y-2">
               <Label>Meeting Mode</Label>
-              {isClient && (
-                <RadioGroup
-                  value={meetingMode}
-                  onValueChange={setMeetingMode}
-                  className="flex items-center space-x-4 pt-2"
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="zoom" id="zoom" />
-                    <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
-                      <Video className="h-5 w-5" /> Zoom
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="hall" id="hall" />
-                    <Label htmlFor="hall" className="flex items-center gap-2 text-base">
-                      <Building className="h-5 w-5" /> Kingdom Hall
-                    </Label>
-                  </div>
-                </RadioGroup>
-              )}
+              <RadioGroup
+                value={meetingMode}
+                onValueChange={setMeetingMode}
+                className="flex items-center space-x-4 pt-2"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="zoom" id="zoom" />
+                  <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
+                    <Video className="h-5 w-5" /> Zoom
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="hall" id="hall" />
+                  <Label htmlFor="hall" className="flex items-center gap-2 text-base">
+                    <Building className="h-5 w-5" /> Kingdom Hall
+                  </Label>
+                </div>
+              </RadioGroup>
             </div>
           </div>
 
@@ -264,7 +256,7 @@ export default function MeetingForm() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {isClient && attendees.map((person, index) => (
+                  {attendees.map((person, index) => (
                     <TableRow key={person.id}>
                        <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell>
@@ -311,7 +303,7 @@ export default function MeetingForm() {
                 Add Row
               </Button>
               <div className="text-right font-bold text-lg">
-                Total: {isClient ? totalAttendance : 0}
+                Total: {totalAttendance}
               </div>
             </div>
           </div>

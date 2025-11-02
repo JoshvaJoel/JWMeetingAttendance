@@ -2,50 +2,57 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
-const isServer = typeof window === 'undefined';
-
 // This is a modified version of the useLocalStorage hook that is safe for SSR
 // It will only read from localStorage on the client side after the component has mounted.
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  // By using a function for useState's initial value, we ensure it only runs once.
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    // This part does not run on the server.
+    // On the first client render, it will be initialValue.
+    return initialValue;
+  });
 
-  // Effect to read from localStorage on the client
+  // We need a separate state to know if we are on the client yet.
+  const [isClient, setIsClient] = useState(false);
+
+  // This effect runs once after the component mounts on the client.
   useEffect(() => {
-    if (isServer) {
-      return;
-    }
+    setIsClient(true);
     try {
       const item = window.localStorage.getItem(key);
       if (item) {
         setStoredValue(JSON.parse(item));
+      } else {
+        // If no item in localStorage, initialize it with the provided initialValue
+        window.localStorage.setItem(key, JSON.stringify(initialValue));
+        setStoredValue(initialValue);
       }
     } catch (error) {
       console.warn(`Error reading localStorage key “${key}”:`, error);
+      // If error, ensure initialValue is set in state and localStorage
+      setStoredValue(initialValue);
+      window.localStorage.setItem(key, JSON.stringify(initialValue));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-
 
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
-      if (isServer) {
-        console.warn(`Tried to set localStorage key “${key}” on the server.`);
-        return;
-      }
       try {
-        // Allow value to be a function so we have same API as useState
         const valueToStore = value instanceof Function ? value(storedValue) : value;
-        // Save state
         setStoredValue(valueToStore);
-        // Save to local storage
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+        if (isClient) {
+          window.localStorage.setItem(key, JSON.stringify(valueToStore));
+        }
       } catch (error) {
         console.error(`Error setting localStorage key “${key}”:`, error);
       }
     },
-    [key, storedValue]
+    [key, storedValue, isClient]
   );
 
+  // Return the value from state. On server it's always initialValue.
+  // On client, it will be updated to localStorage value after mount.
   return [storedValue, setValue];
 }
 
