@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { format, getDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -69,12 +69,19 @@ export default function MeetingForm() {
   const [attendees, setAttendees] = useState<Attendee[]>(
     createInitialAttendees()
   );
-  const [date, setDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
 
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    setDate(new Date());
+  }, []);
 
   const meetingType = useMemo(() => {
+    if (!date) return "";
     const day = getDay(date);
     return day === 0 || day === 6 ? "Weekend" : "Midweek";
   }, [date]);
@@ -111,7 +118,7 @@ export default function MeetingForm() {
       return;
     }
 
-    const dateString = format(date, "EEEE, d MMM yyyy");
+    const dateString = date ? format(date, "EEEE, d MMM yyyy") : "";
     const modeEmoji = meetingMode === "hall" ? "⛪️" : "💻";
     const modeText = meetingMode === "hall" ? "Kingdom Hall" : "Zoom";
     const meetingEmoji = meetingType === "Weekend" ? "🕊️" : "📖";
@@ -135,6 +142,7 @@ export default function MeetingForm() {
   };
 
   const copyToClipboard = () => {
+    if (!generatedMessage) return;
     navigator.clipboard.writeText(generatedMessage);
     setIsCopied(true);
     toast({
@@ -145,10 +153,16 @@ export default function MeetingForm() {
   };
 
   const shareToWhatsApp = () => {
+    if (!generatedMessage) return;
     const encodedMessage = encodeURIComponent(generatedMessage);
     const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank");
   };
+
+  if (!isClient) {
+    // Render a skeleton or null on the server to prevent hydration mismatch
+    return null;
+  }
 
   return (
     <div className="w-full max-w-3xl space-y-8">
@@ -193,7 +207,7 @@ export default function MeetingForm() {
                   <Calendar
                     mode="single"
                     selected={date}
-                    onSelect={(d) => setDate(d || new Date())}
+                    onSelect={setDate}
                     initialFocus
                   />
                 </PopoverContent>
