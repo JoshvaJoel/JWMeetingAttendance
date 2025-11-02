@@ -64,7 +64,7 @@ export default function MeetingForm() {
   // State initialization with defaults
   const [congregationName, setCongregationName] = useState("");
   const [meetingMode, setMeetingMode] = useState("zoom");
-  const [attendees, setAttendees] = useState<Attendee[]>(createInitialAttendees());
+  const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [knownNames, setKnownNames] = useState<string[]>([]);
   const [date, setDate] = useState<Date>(new Date());
   
@@ -73,8 +73,6 @@ export default function MeetingForm() {
 
   // This effect runs once on the client to load data from localStorage
   useEffect(() => {
-    setIsClient(true);
-
     try {
       const storedCongregation = localStorage.getItem("congregationName");
       if (storedCongregation) {
@@ -84,6 +82,8 @@ export default function MeetingForm() {
       const storedMode = localStorage.getItem("meetingMode");
       if (storedMode) {
         setMeetingMode(JSON.parse(storedMode));
+      } else {
+        setMeetingMode('zoom'); // Explicitly default to zoom if nothing is stored
       }
       
       const storedAttendees = localStorage.getItem("attendees");
@@ -92,7 +92,11 @@ export default function MeetingForm() {
         // Ensure there's at least one row if stored data is empty
         if (Array.isArray(parsedAttendees) && parsedAttendees.length > 0) {
           setAttendees(parsedAttendees);
+        } else {
+          setAttendees(createInitialAttendees());
         }
+      } else {
+        setAttendees(createInitialAttendees());
       }
 
       const storedKnownNames = localStorage.getItem("knownNames");
@@ -101,7 +105,12 @@ export default function MeetingForm() {
       }
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
+      // If parsing fails, set default values
+      setMeetingMode('zoom');
+      setAttendees(createInitialAttendees());
     }
+    
+    setIsClient(true);
   }, []);
 
   // Effects to save state changes to localStorage
@@ -197,7 +206,7 @@ export default function MeetingForm() {
   };
 
   if (!isClient) {
-    // Render nothing or a loading skeleton on the server
+    // Render nothing or a loading skeleton on the server to prevent hydration errors
     return null;
   }
 
