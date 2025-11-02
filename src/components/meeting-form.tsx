@@ -180,7 +180,7 @@ export default function MeetingForm() {
               <Label htmlFor="congregation">Congregation Name</Label>
               <Input
                 id="congregation"
-                placeholder="Chetpet Congregation"
+                placeholder="e.g., Chetpet Congregation"
                 value={congregationName}
                 onChange={(e) => setCongregationName(e.target.value)}
                 className="text-base"
@@ -273,7 +273,7 @@ export default function MeetingForm() {
                           min="0"
                           value={person.count}
                           onChange={(e) =>
-                            handleAttendeeChange(person.id, "count", Number(e.target.value))
+                            handleAttendeeChange(id, "count", Number(e.target.value))
                           }
                           className="w-24 text-base"
                         />
