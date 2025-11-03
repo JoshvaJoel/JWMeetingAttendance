@@ -68,6 +68,7 @@ export default function MeetingForm() {
     createInitialAttendees()
   );
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [hallAttendance, setHallAttendance] = useState<number>(0);
 
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
@@ -85,8 +86,11 @@ export default function MeetingForm() {
   }, [date]);
 
   const totalAttendance = useMemo(() => {
+    if (meetingMode === "hall") {
+      return hallAttendance;
+    }
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
-  }, [attendees]);
+  }, [attendees, meetingMode, hallAttendance]);
 
   const handleAddRow = () => {
     setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
@@ -126,14 +130,16 @@ export default function MeetingForm() {
     message += `${modeEmoji} ${modeText} Attendance\n\n`;
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
-    const filledAttendees = attendees
-      .filter((p) => p.name.trim() !== "" && p.count > 0)
-      .sort((a, b) => a.name.localeCompare(b.name));
+    if (meetingMode === "zoom") {
+      const filledAttendees = attendees
+        .filter((p) => p.name.trim() !== "" && p.count > 0)
+        .sort((a, b) => a.name.localeCompare(b.name));
 
-    if (filledAttendees.length > 0) {
-      filledAttendees.forEach((p, index) => {
-        message += `${index + 1}. ${p.name}: ${p.count}\n`;
-      });
+      if (filledAttendees.length > 0) {
+        filledAttendees.forEach((p, index) => {
+          message += `${index + 1}. ${p.name}: ${p.count}\n`;
+        });
+      }
     }
 
     setGeneratedMessage(message);
@@ -242,65 +248,81 @@ export default function MeetingForm() {
 
           <div>
             <Label className="text-lg font-medium">Attendance</Label>
-            <div className="mt-2 rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[10%]">S. No.</TableHead>
-                    <TableHead className="w-[50%]">Name</TableHead>
-                    <TableHead>Count</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {attendees.map((person, index) => (
-                    <TableRow key={person.id}>
-                      <TableCell className="font-medium">{index + 1}</TableCell>
-                      <TableCell>
-                        <Input
-                          placeholder="Family name or individual"
-                          value={person.name}
-                          onChange={(e) =>
-                            handleAttendeeChange(person.id, "name", e.target.value)
-                          }
-                          className="text-base"
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Input
-                          type="number"
-                          min="0"
-                          value={person.count}
-                          onChange={(e) =>
-                            handleAttendeeChange(person.id, "count", Number(e.target.value))
-                          }
-                          className="w-24 text-base"
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleRemoveRow(person.id)}
-                          disabled={attendees.length <= 1}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <Button onClick={handleAddRow} variant="outline">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Row
-              </Button>
-              <div className="text-right font-bold text-lg">
-                Total: {totalAttendance}
-              </div>
-            </div>
+            {meetingMode === "zoom" ? (
+              <>
+                <div className="mt-2 rounded-lg border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[10%]">S. No.</TableHead>
+                        <TableHead className="w-[50%]">Name</TableHead>
+                        <TableHead>Count</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {attendees.map((person, index) => (
+                        <TableRow key={person.id}>
+                          <TableCell className="font-medium">{index + 1}</TableCell>
+                          <TableCell>
+                            <Input
+                              placeholder="Family name or individual"
+                              value={person.name}
+                              onChange={(e) =>
+                                handleAttendeeChange(person.id, "name", e.target.value)
+                              }
+                              className="text-base"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              value={person.count}
+                              onChange={(e) =>
+                                handleAttendeeChange(person.id, "count", Number(e.target.value))
+                              }
+                              className="w-24 text-base"
+                            />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleRemoveRow(person.id)}
+                              disabled={attendees.length <= 1}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <div className="mt-4 flex items-center justify-between">
+                  <Button onClick={handleAddRow} variant="outline">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Row
+                  </Button>
+                  <div className="text-right font-bold text-lg">
+                    Total: {totalAttendance}
+                  </div>
+                </div>
+              </>
+            ) : (
+                <div className="mt-4 space-y-2">
+                    <Label htmlFor="hall-attendance">How much is attendance today?</Label>
+                    <Input
+                        id="hall-attendance"
+                        type="number"
+                        min="0"
+                        value={hallAttendance}
+                        onChange={(e) => setHallAttendance(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+            )}
           </div>
         </CardContent>
         <CardFooter className="flex-col items-stretch space-y-4">
@@ -326,14 +348,14 @@ export default function MeetingForm() {
           <CardFooter className="flex items-center gap-4">
             <Button onClick={copyToClipboard} variant="outline" className="w-full">
               {isCopied ? (
-                <ClipboardCheck />
+                <ClipboardCheck className="mr-2" />
               ) : (
-                <Copy />
+                <Copy className="mr-2" />
               )}
               {isCopied ? "Copied" : "Copy Message"}
             </Button>
             <Button onClick={shareToWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90">
-               <Share2 />
+               <Share2 className="mr-2" />
               Share to WhatsApp
             </Button>
           </CardFooter>
