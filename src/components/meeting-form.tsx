@@ -12,6 +12,8 @@ import {
   Video,
   Share2,
   Users,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -60,6 +62,7 @@ const createInitialAttendees = (): Attendee[] => {
 };
 
 type MeetingMode = "hall" | "zoom" | "hall_zoom";
+type Theme = "light" | "dark";
 
 export default function MeetingForm() {
   const { toast } = useToast();
@@ -72,6 +75,7 @@ export default function MeetingForm() {
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
   const [zoomAttendance, setZoomAttendance] = useState<number>(0);
+  const [theme, setTheme] = useState<Theme>("light");
 
 
   const [generatedMessage, setGeneratedMessage] = useState("");
@@ -80,11 +84,28 @@ export default function MeetingForm() {
 
   useEffect(() => {
     setIsClient(true);
-    // Set date only on client-side to avoid hydration mismatch
+    // Set date and theme only on client-side to avoid hydration mismatch
     if (typeof window !== 'undefined') {
       setDate(new Date());
+      const savedTheme = localStorage.getItem("theme") as Theme | null;
+      if (savedTheme) {
+        setTheme(savedTheme);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      }
     }
   }, []);
+  
+  const handleThemeChange = (selectedTheme: Theme) => {
+    setTheme(selectedTheme);
+    localStorage.setItem("theme", selectedTheme);
+    if (selectedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const meetingType = useMemo(() => {
     if (!date) return "";
@@ -357,6 +378,30 @@ export default function MeetingForm() {
                   <RadioGroupItem value="hall_zoom" id="hall_zoom" />
                   <Label htmlFor="hall_zoom" className="flex items-center gap-2 text-base">
                     <Users className="h-5 w-5" /> Hall + Zoom
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>View</Label>
+              <RadioGroup
+                value={theme}
+                onValueChange={(value: string) => handleThemeChange(value as Theme)}
+                className="flex items-center space-x-4 pt-2"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="light" id="light" />
+                  <Label htmlFor="light" className="flex items-center gap-2 text-base">
+                    <Sun className="h-5 w-5" /> Light Mode
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="dark" id="dark" />
+                  <Label htmlFor="dark" className="flex items-center gap-2 text-base">
+                    <Moon className="h-5 w-5" /> Dark Mode
                   </Label>
                 </div>
               </RadioGroup>
