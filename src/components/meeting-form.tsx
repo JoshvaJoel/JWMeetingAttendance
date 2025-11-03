@@ -160,10 +160,10 @@ export default function MeetingForm() {
     let message = `*${congregationName}*\n`;
     message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
     message += `${modeEmoji} ${modeText} Attendance\n\n`;
-    message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
+    message += `*📊 Total Attendance: ${totalAttendance}*\n\n`;
 
     if (meetingMode === "hybrid") {
-      message += `*Breakdown:*\n`;
+      message += `*Attendance List:*\n`;
       message += `Zoom: ${zoomTotal}\n`;
       message += `Kingdom Hall: ${hallAttendance}\n\n`;
     }
@@ -174,7 +174,7 @@ export default function MeetingForm() {
         .sort((a, b) => a.name.localeCompare(b.name));
 
       if (filledAttendees.length > 0) {
-        message += `*Breakdown:*\n`;
+        message += `*Attendance List:*\n`;
         filledAttendees.forEach((p, index) => {
           message += `${index + 1}. ${p.name}: ${p.count}\n`;
         });
