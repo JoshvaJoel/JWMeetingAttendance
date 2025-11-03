@@ -73,6 +73,7 @@ export default function MeetingForm() {
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
   const [hybridHallAttendance, setHybridHallAttendance] = useState<number>(0);
+  const [hybridZoomAttendance, setHybridZoomAttendance] = useState<number>(0);
 
 
   const [generatedMessage, setGeneratedMessage] = useState("");
@@ -90,7 +91,7 @@ export default function MeetingForm() {
     return day === 0 || day === 6 ? "Weekend" : "Midweek";
   }, [date]);
   
-  const zoomTotal = useMemo(() => {
+  const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
   }, [attendees]);
 
@@ -99,10 +100,10 @@ export default function MeetingForm() {
       return hallAttendance;
     }
     if (meetingMode === "hybrid") {
-      return zoomTotal + hybridHallAttendance;
+      return hybridZoomAttendance + hybridHallAttendance;
     }
-    return zoomTotal;
-  }, [attendees, meetingMode, hallAttendance, zoomTotal, hybridHallAttendance]);
+    return zoomTableTotal;
+  }, [meetingMode, hallAttendance, zoomTableTotal, hybridZoomAttendance, hybridHallAttendance]);
 
   const handleAddRow = () => {
     setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
@@ -137,6 +138,7 @@ export default function MeetingForm() {
     
     let modeEmoji = "";
     let modeText = "";
+    let zoomTotal = 0;
 
     switch(meetingMode) {
       case "hall":
@@ -146,10 +148,12 @@ export default function MeetingForm() {
       case "zoom":
         modeEmoji = "💻";
         modeText = "Zoom";
+        zoomTotal = zoomTableTotal;
         break;
       case "hybrid":
         modeEmoji = "💻+⛪️";
         modeText = "Zoom + Kingdom Hall";
+        zoomTotal = hybridZoomAttendance;
         break;
     }
 
@@ -164,15 +168,13 @@ export default function MeetingForm() {
       message += `Kingdom Hall: ${hybridHallAttendance}\n\n`;
     }
 
-    if (meetingMode === "zoom" || meetingMode === "hybrid") {
+    if (meetingMode === "zoom") {
       const filledAttendees = attendees
         .filter((p) => p.name.trim() !== "" && p.count > 0)
         .sort((a, b) => a.name.localeCompare(b.name));
 
       if (filledAttendees.length > 0) {
-        if(meetingMode === 'zoom') {
-          message += `*Breakdown:*\n`;
-        }
+        message += `*Breakdown:*\n`;
         filledAttendees.forEach((p, index) => {
           message += `${index + 1}. ${p.name}: ${p.count}\n`;
         });
@@ -258,7 +260,7 @@ export default function MeetingForm() {
             Add Row
           </Button>
           <div className="text-right font-bold text-lg">
-            Total Zoom: {zoomTotal}
+            Total Zoom: {zoomTableTotal}
           </div>
         </div>
       </>
@@ -371,8 +373,18 @@ export default function MeetingForm() {
                 </div>
             ) : (
               <div className="space-y-6">
-                {renderZoomTable()}
                  <div className="mt-4 space-y-2">
+                    <Label htmlFor="hybrid-zoom-attendance">How many of the present in Zoom?</Label>
+                    <Input
+                        id="hybrid-zoom-attendance"
+                        type="number"
+                        min="0"
+                        value={hybridZoomAttendance}
+                        onChange={(e) => setHybridZoomAttendance(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+                 <div className="space-y-2">
                     <Label htmlFor="hybrid-hall-attendance">Kingdom Hall Attendance</Label>
                     <Input
                         id="hybrid-hall-attendance"
