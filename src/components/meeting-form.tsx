@@ -96,6 +96,8 @@ export default function MeetingForm() {
       } else {
         setTheme('light');
       }
+      // Set default meeting mode
+      setMeetingMode("hall");
     }
   }, []);
   
@@ -440,7 +442,7 @@ export default function MeetingForm() {
                     />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="hybrid-zoom-attendance">How many of the present in Zoom?</Label>
+                    <Label htmlFor="hybrid-zoom-attendance">How many joined on Zoom?</Label>
                     <Input
                         id="hybrid-zoom-attendance"
                         type="number"
