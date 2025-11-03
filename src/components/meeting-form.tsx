@@ -429,7 +429,7 @@ export default function MeetingForm() {
             ) : (
               <div className="space-y-6">
                  <div className="mt-4 space-y-2">
-                    <Label htmlFor="hybrid-hall-attendance">Kingdom Hall Attendance</Label>
+                    <Label htmlFor="hybrid-hall-attendance">How many attended at the Kingdom Hall?</Label>
                     <Input
                         id="hybrid-hall-attendance"
                         type="number"
