@@ -68,7 +68,7 @@ export default function MeetingForm() {
   const { toast } = useToast();
 
   const [congregationName, setCongregationName] = useState("");
-  const [meetingMode, setMeetingMode] = useState<MeetingMode>("zoom");
+  const [meetingMode, setMeetingMode] = useState<MeetingMode>("hall");
   const [attendees, setAttendees] = useState<Attendee[]>(
     createInitialAttendees()
   );
