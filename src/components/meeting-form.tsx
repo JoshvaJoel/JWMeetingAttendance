@@ -332,6 +332,7 @@ export default function MeetingForm() {
                 onChange={(e) => setCongregationName(e.target.value)}
                 className="text-base"
                 required
+                autoComplete="organization"
               />
             </div>
             <div className="space-y-2">
