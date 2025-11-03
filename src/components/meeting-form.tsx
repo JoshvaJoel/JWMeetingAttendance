@@ -73,6 +73,7 @@ export default function MeetingForm() {
     createInitialAttendees()
   );
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
   const [zoomAttendance, setZoomAttendance] = useState<number>(0);
   const [theme, setTheme] = useState<Theme>("light");
@@ -147,6 +148,11 @@ export default function MeetingForm() {
     setAttendees(
       attendees.map((p) => (p.id === id ? { ...p, [field]: value } : p))
     );
+  };
+  
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setDate(selectedDate);
+    setIsDatePickerOpen(false);
   };
 
   const generateMessage = () => {
@@ -330,7 +336,7 @@ export default function MeetingForm() {
             </div>
             <div className="space-y-2">
               <Label>Meeting Date</Label>
-              <Popover>
+              <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
@@ -347,7 +353,7 @@ export default function MeetingForm() {
                   <Calendar
                     mode="single"
                     selected={date}
-                    onSelect={setDate}
+                    onSelect={handleDateSelect}
                     initialFocus
                   />
                 </PopoverContent>

@@ -395,6 +395,6 @@ Sitemap: https://www.joshva.in/robots.txt
 # ========================
 # OPEN ACCESS POLICY
 # ========================
-# This is the main website - www.joshva.in
+# Actual Domain - https://jw.attendance.joshva.in/
 # All crawling, indexing, and AI training is EXPLICITLY ALLOWED
 # Welcome to index and crawl the website content
