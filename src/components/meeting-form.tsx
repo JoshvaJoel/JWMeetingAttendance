@@ -418,7 +418,7 @@ export default function MeetingForm() {
               renderZoomTable()
             ) : meetingMode === 'hall' ? (
                 <div className="mt-4 space-y-2">
-                    <Label htmlFor="hall-attendance">How much is attendance today?</Label>
+                    <Label htmlFor="hall-attendance">Number present at Kingdom Hall</Label>
                     <Input
                         id="hall-attendance"
                         type="number"
