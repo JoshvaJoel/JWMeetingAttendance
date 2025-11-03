@@ -164,8 +164,8 @@ export default function MeetingForm() {
 
     if (meetingMode === "hybrid") {
       message += `*Attendance List:*\n`;
+      message += `Kingdom Hall: ${hallAttendance}\n`;
       message += `Zoom: ${zoomTotal}\n`;
-      message += `Kingdom Hall: ${hallAttendance}\n\n`;
     }
 
     if (meetingMode === "zoom") {
@@ -381,17 +381,6 @@ export default function MeetingForm() {
             ) : (
               <div className="space-y-6">
                  <div className="mt-4 space-y-2">
-                    <Label htmlFor="hybrid-zoom-attendance">How many of the present in Zoom?</Label>
-                    <Input
-                        id="hybrid-zoom-attendance"
-                        type="number"
-                        min="0"
-                        value={zoomAttendance || ''}
-                        onChange={(e) => setZoomAttendance(Number(e.target.value))}
-                        className="text-base w-48"
-                    />
-                </div>
-                 <div className="space-y-2">
                     <Label htmlFor="hybrid-hall-attendance">Kingdom Hall Attendance</Label>
                     <Input
                         id="hybrid-hall-attendance"
@@ -399,6 +388,17 @@ export default function MeetingForm() {
                         min="0"
                         value={hallAttendance || ''}
                         onChange={(e) => setHallAttendance(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="hybrid-zoom-attendance">How many of the present in Zoom?</Label>
+                    <Input
+                        id="hybrid-zoom-attendance"
+                        type="number"
+                        min="0"
+                        value={zoomAttendance || ''}
+                        onChange={(e) => setZoomAttendance(Number(e.target.value))}
                         className="text-base w-48"
                     />
                 </div>
