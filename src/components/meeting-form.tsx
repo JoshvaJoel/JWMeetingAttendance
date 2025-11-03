@@ -267,7 +267,7 @@ export default function MeetingForm() {
                       className="text-base"
                     />
                     {person.name.trim() && (
-                      <p className="mt-1 text-xs text-muted-foreground">Preview: {person.name.trim()}</p>
+                      <p className="mt-1 text-base">{person.name.trim()}</p>
                     )}
                   </TableCell>
                   <TableCell>
