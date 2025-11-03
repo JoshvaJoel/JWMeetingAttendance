@@ -11,6 +11,7 @@ import {
   Building,
   Video,
   Share2,
+  Users,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -59,16 +60,20 @@ const createInitialAttendees = (): Attendee[] => {
   }));
 };
 
+type MeetingMode = "zoom" | "hall" | "hybrid";
+
 export default function MeetingForm() {
   const { toast } = useToast();
 
   const [congregationName, setCongregationName] = useState("");
-  const [meetingMode, setMeetingMode] = useState<"zoom" | "hall">("zoom");
+  const [meetingMode, setMeetingMode] = useState<MeetingMode>("zoom");
   const [attendees, setAttendees] = useState<Attendee[]>(
     createInitialAttendees()
   );
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
+  const [hybridHallAttendance, setHybridHallAttendance] = useState<number>(0);
+
 
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
@@ -84,13 +89,20 @@ export default function MeetingForm() {
     const day = getDay(date);
     return day === 0 || day === 6 ? "Weekend" : "Midweek";
   }, [date]);
+  
+  const zoomTotal = useMemo(() => {
+    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
+  }, [attendees]);
 
   const totalAttendance = useMemo(() => {
     if (meetingMode === "hall") {
       return hallAttendance;
     }
-    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
-  }, [attendees, meetingMode, hallAttendance]);
+    if (meetingMode === "hybrid") {
+      return zoomTotal + hybridHallAttendance;
+    }
+    return zoomTotal;
+  }, [attendees, meetingMode, hallAttendance, zoomTotal, hybridHallAttendance]);
 
   const handleAddRow = () => {
     setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
@@ -121,28 +133,53 @@ export default function MeetingForm() {
     }
 
     const dateString = date ? format(date, "EEEE, d MMM yyyy") : "";
-    const modeEmoji = meetingMode === "hall" ? "⛪️" : "💻";
-    const modeText = meetingMode === "hall" ? "Kingdom Hall" : "Zoom";
     const meetingEmoji = meetingType === "Weekend" ? "🕊️" : "📖";
+    
+    let modeEmoji = "";
+    let modeText = "";
+
+    switch(meetingMode) {
+      case "hall":
+        modeEmoji = "⛪️";
+        modeText = "Kingdom Hall";
+        break;
+      case "zoom":
+        modeEmoji = "💻";
+        modeText = "Zoom";
+        break;
+      case "hybrid":
+        modeEmoji = "💻+⛪️";
+        modeText = "Zoom + Kingdom Hall";
+        break;
+    }
 
     let message = `*${congregationName}*\n`;
     message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
     message += `${modeEmoji} ${modeText} Attendance\n\n`;
     message += `*Total Attendance: ${totalAttendance}* 👥\n\n`;
 
-    if (meetingMode === "zoom") {
+    if (meetingMode === "hybrid") {
+      message += `*Breakdown:*\n`;
+      message += `Zoom: ${zoomTotal}\n`;
+      message += `Kingdom Hall: ${hybridHallAttendance}\n\n`;
+    }
+
+    if (meetingMode === "zoom" || meetingMode === "hybrid") {
       const filledAttendees = attendees
         .filter((p) => p.name.trim() !== "" && p.count > 0)
         .sort((a, b) => a.name.localeCompare(b.name));
 
       if (filledAttendees.length > 0) {
+        if(meetingMode === 'zoom') {
+          message += `*Breakdown:*\n`;
+        }
         filledAttendees.forEach((p, index) => {
           message += `${index + 1}. ${p.name}: ${p.count}\n`;
         });
       }
     }
 
-    setGeneratedMessage(message);
+    setGeneratedMessage(message.trim());
   };
 
   const copyToClipboard = () => {
@@ -162,6 +199,70 @@ export default function MeetingForm() {
     const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank");
   };
+
+  const renderZoomTable = () => (
+     <>
+        <div className="mt-2 rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[10%]">S. No.</TableHead>
+                <TableHead className="w-[50%]">Name</TableHead>
+                <TableHead>Count</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {attendees.map((person, index) => (
+                <TableRow key={person.id}>
+                  <TableCell className="font-medium">{index + 1}</TableCell>
+                  <TableCell>
+                    <Input
+                      placeholder="Family name or individual"
+                      value={person.name}
+                      onChange={(e) =>
+                        handleAttendeeChange(person.id, "name", e.target.value)
+                      }
+                      className="text-base"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={person.count}
+                      onChange={(e) =>
+                        handleAttendeeChange(person.id, "count", Number(e.target.value))
+                      }
+                      className="w-24 text-base"
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleRemoveRow(person.id)}
+                      disabled={attendees.length <= 1}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <Button onClick={handleAddRow} variant="outline">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Row
+          </Button>
+          <div className="text-right font-bold text-lg">
+            Total Zoom: {zoomTotal}
+          </div>
+        </div>
+      </>
+  );
 
   if (!isClient) {
     // Render a skeleton or null on the server to prevent hydration mismatch
@@ -227,7 +328,7 @@ export default function MeetingForm() {
               <Label>Meeting Mode</Label>
               <RadioGroup
                 value={meetingMode}
-                onValueChange={(value: "zoom" | "hall") => setMeetingMode(value)}
+                onValueChange={(value: string) => setMeetingMode(value as MeetingMode)}
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
@@ -242,6 +343,12 @@ export default function MeetingForm() {
                     <Building className="h-5 w-5" /> Kingdom Hall
                   </Label>
                 </div>
+                 <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="hybrid" id="hybrid" />
+                  <Label htmlFor="hybrid" className="flex items-center gap-2 text-base">
+                    <Users className="h-5 w-5" /> Zoom + Hall
+                  </Label>
+                </div>
               </RadioGroup>
             </div>
           </div>
@@ -249,68 +356,8 @@ export default function MeetingForm() {
           <div>
             <Label className="text-lg font-medium">Attendance</Label>
             {meetingMode === "zoom" ? (
-              <>
-                <div className="mt-2 rounded-lg border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-[10%]">S. No.</TableHead>
-                        <TableHead className="w-[50%]">Name</TableHead>
-                        <TableHead>Count</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {attendees.map((person, index) => (
-                        <TableRow key={person.id}>
-                          <TableCell className="font-medium">{index + 1}</TableCell>
-                          <TableCell>
-                            <Input
-                              placeholder="Family name or individual"
-                              value={person.name}
-                              onChange={(e) =>
-                                handleAttendeeChange(person.id, "name", e.target.value)
-                              }
-                              className="text-base"
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input
-                              type="number"
-                              min="0"
-                              value={person.count}
-                              onChange={(e) =>
-                                handleAttendeeChange(person.id, "count", Number(e.target.value))
-                              }
-                              className="w-24 text-base"
-                            />
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleRemoveRow(person.id)}
-                              disabled={attendees.length <= 1}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <Button onClick={handleAddRow} variant="outline">
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Row
-                  </Button>
-                  <div className="text-right font-bold text-lg">
-                    Total: {totalAttendance}
-                  </div>
-                </div>
-              </>
-            ) : (
+              renderZoomTable()
+            ) : meetingMode === 'hall' ? (
                 <div className="mt-4 space-y-2">
                     <Label htmlFor="hall-attendance">How much is attendance today?</Label>
                     <Input
@@ -322,6 +369,24 @@ export default function MeetingForm() {
                         className="text-base w-48"
                     />
                 </div>
+            ) : (
+              <div className="space-y-6">
+                {renderZoomTable()}
+                 <div className="mt-4 space-y-2">
+                    <Label htmlFor="hybrid-hall-attendance">Kingdom Hall Attendance</Label>
+                    <Input
+                        id="hybrid-hall-attendance"
+                        type="number"
+                        min="0"
+                        value={hybridHallAttendance}
+                        onChange={(e) => setHybridHallAttendance(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+                <div className="text-right font-bold text-xl">
+                    Grand Total: {totalAttendance}
+                </div>
+              </div>
             )}
           </div>
         </CardContent>
