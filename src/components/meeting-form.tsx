@@ -59,7 +59,7 @@ const createInitialAttendees = (): Attendee[] => {
   }));
 };
 
-type MeetingMode = "zoom" | "hall" | "hybrid";
+type MeetingMode = "hall" | "zoom" | "hall_zoom";
 
 export default function MeetingForm() {
   const { toast } = useToast();
@@ -80,6 +80,7 @@ export default function MeetingForm() {
 
   useEffect(() => {
     setIsClient(true);
+    // Set date only on client-side to avoid hydration mismatch
     if (typeof window !== 'undefined') {
       setDate(new Date());
     }
@@ -99,7 +100,7 @@ export default function MeetingForm() {
     if (meetingMode === "hall") {
       return hallAttendance;
     }
-    if (meetingMode === "hybrid") {
+    if (meetingMode === "hall_zoom") {
       return zoomAttendance + hallAttendance;
     }
     return zoomTableTotal;
@@ -150,19 +151,19 @@ export default function MeetingForm() {
         modeText = "Zoom";
         zoomTotal = zoomTableTotal;
         break;
-      case "hybrid":
-        modeEmoji = "💻+⛪️";
-        modeText = "Zoom + Kingdom Hall";
+      case "hall_zoom":
+        modeEmoji = "⛪️+💻";
+        modeText = "Kingdom Hall + Zoom Attendance";
         zoomTotal = zoomAttendance;
         break;
     }
 
     let message = `*${congregationName}*\n`;
     message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
-    message += `${modeEmoji} ${modeText} Attendance\n\n`;
+    message += `${modeEmoji} ${modeText}\n\n`;
     message += `*📊 Total Attendance: ${totalAttendance}*\n\n`;
 
-    if (meetingMode === "hybrid") {
+    if (meetingMode === "hall_zoom") {
       message += `*Attendance List:*\n`;
       message += `Kingdom Hall: ${hallAttendance}\n`;
       message += `Zoom: ${zoomTotal}\n`;
@@ -203,7 +204,7 @@ export default function MeetingForm() {
   };
 
   const handleModeChange = (mode: MeetingMode) => {
-    if (mode === 'hybrid') {
+    if (mode === 'hall_zoom') {
         setZoomAttendance(zoomTableTotal);
     }
     setMeetingMode(mode);
@@ -341,21 +342,21 @@ export default function MeetingForm() {
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="zoom" id="zoom" />
-                  <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
-                    <Video className="h-5 w-5" /> Zoom
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
                   <RadioGroupItem value="hall" id="hall" />
                   <Label htmlFor="hall" className="flex items-center gap-2 text-base">
                     <Building className="h-5 w-5" /> Kingdom Hall
                   </Label>
                 </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="zoom" id="zoom" />
+                  <Label htmlFor="zoom" className="flex items-center gap-2 text-base">
+                    <Video className="h-5 w-5" /> Zoom
+                  </Label>
+                </div>
                  <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="hybrid" id="hybrid" />
-                  <Label htmlFor="hybrid" className="flex items-center gap-2 text-base">
-                    <Users className="h-5 w-5" /> Zoom + Hall
+                  <RadioGroupItem value="hall_zoom" id="hall_zoom" />
+                  <Label htmlFor="hall_zoom" className="flex items-center gap-2 text-base">
+                    <Users className="h-5 w-5" /> Hall + Zoom
                   </Label>
                 </div>
               </RadioGroup>
