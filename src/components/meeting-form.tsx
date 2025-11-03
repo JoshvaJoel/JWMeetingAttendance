@@ -144,11 +144,11 @@ export default function MeetingForm() {
     switch(meetingMode) {
       case "hall":
         modeEmoji = "⛪️";
-        modeText = "Kingdom Hall";
+        modeText = "Kingdom Hall Attendance";
         break;
       case "zoom":
         modeEmoji = "💻";
-        modeText = "Zoom";
+        modeText = "Zoom Attendance";
         zoomTotal = zoomTableTotal;
         break;
       case "hall_zoom":
