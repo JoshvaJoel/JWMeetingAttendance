@@ -247,10 +247,10 @@ export default function MeetingForm() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[10%]">S. No.</TableHead>
-                <TableHead className="w-[50%]">Name</TableHead>
-                <TableHead>Count</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[15%] sm:w-[10%]">S.No</TableHead>
+                <TableHead className="w-[45%] sm:w-[50%]">Name</TableHead>
+                <TableHead className="w-[20%] sm:w-auto">Count</TableHead>
+                <TableHead className="w-[20%] sm:w-auto text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -275,7 +275,7 @@ export default function MeetingForm() {
                       onChange={(e) =>
                         handleAttendeeChange(person.id, "count", Number(e.target.value))
                       }
-                      className="w-24 text-base"
+                      className="w-full text-base"
                     />
                   </TableCell>
                   <TableCell className="text-right">
