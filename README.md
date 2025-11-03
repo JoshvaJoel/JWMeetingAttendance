@@ -2,7 +2,7 @@
 
 This application is a simple, efficient tool designed to help you easily track and report meeting attendance. It streamlines the process of counting attendees for different meeting formats (in-person, virtual, or hybrid) and generates a pre-formatted message ready to be shared on WhatsApp.
 
-The application is built as a fully static website using Next.js, ensuring it is fast, reliable, and can be hosted anywhere.
+The application is built as a fully static website using Next.js, TypeScript, and Tailwind CSS, ensuring it is fast, reliable, and can be hosted anywhere.
 
 ## How It Works
 
@@ -31,7 +31,7 @@ Here is a breakdown of each field and the logic behind it:
 - **Options & Logic:**
     - **Kingdom Hall:** For in-person only meetings. You enter a single number for the total attendance.
     - **Zoom:** For virtual-only meetings. A table appears where you can list families or individuals and their respective device counts. The total is calculated automatically from the table.
-    - **Hall + Zoom:** For hybrid meetings. It provides two input fields: one for the "Kingdom Hall Attendance" and another for the "Zoom Attendance". The application intelligently pre-fills these fields if you have already entered data in the "Kingdom Hall" or "Zoom" modes during the same session, saving you from entering the same numbers twice.
+    - **Hall + Zoom:** For hybrid meetings. It provides two separate input fields for "Kingdom Hall Attendance" and "Zoom Attendance". The application intelligently pre-fills these fields if you have already entered data in the "Kingdom Hall" or "Zoom" modes during the same session, saving you from entering the same numbers twice.
 
 #### 5. View
 - **Purpose:** To switch between visual themes for the user interface.
