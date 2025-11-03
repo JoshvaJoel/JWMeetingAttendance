@@ -121,6 +121,13 @@ export default function MeetingForm() {
   const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
   }, [attendees]);
+  
+  const zoomNamesPreview = useMemo(() => {
+    return attendees
+      .filter(p => p.name.trim() !== '')
+      .map(p => p.name.trim())
+      .join(', ');
+  }, [attendees]);
 
   const totalAttendance = useMemo(() => {
     if (meetingMode === "hall") {
@@ -422,7 +429,15 @@ export default function MeetingForm() {
           <div>
             <Label className="text-lg font-medium">Attendance</Label>
             {meetingMode === "zoom" ? (
-              renderZoomTable()
+              <>
+                {renderZoomTable()}
+                {zoomNamesPreview && (
+                  <div className="mt-4 rounded-md border bg-muted/50 p-3">
+                    <p className="text-sm text-muted-foreground font-medium">Preview:</p>
+                    <p className="text-base font-semibold">{zoomNamesPreview}</p>
+                  </div>
+                )}
+              </>
             ) : meetingMode === 'hall' ? (
                 <div className="mt-4 space-y-2">
                     <Label htmlFor="hall-attendance">Number present at Kingdom Hall</Label>
