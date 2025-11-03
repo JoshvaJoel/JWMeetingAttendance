@@ -405,7 +405,7 @@ export default function MeetingForm() {
         <CardFooter className="flex-col items-stretch space-y-4">
           <Button onClick={generateMessage} size="lg" className="text-base">
             <WhatsappIcon className="mr-2 h-5 w-5" />
-            Generate WhatsApp Message
+            Submit
           </Button>
         </CardFooter>
       </Card>
