@@ -29,7 +29,7 @@ export default function RootLayout({
         {/* Google tag (gtag.js) */}
         <Script
           async
-          src="https://www.googletagmanager.com/gtag/js?id=G-9YG090RWBT"
+          src="https://www.joshva.in/gtag/js?id=G-9YG090RWBT"
         />
         <Script id="google-analytics">
           {`
