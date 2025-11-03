@@ -122,13 +122,6 @@ export default function MeetingForm() {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
   }, [attendees]);
   
-  const zoomNamesPreview = useMemo(() => {
-    return attendees
-      .filter(p => p.name.trim() !== '')
-      .map(p => p.name.trim())
-      .join(', ');
-  }, [attendees]);
-
   const totalAttendance = useMemo(() => {
     if (meetingMode === "hall") {
       return hallAttendance;
@@ -273,6 +266,9 @@ export default function MeetingForm() {
                       }
                       className="text-base"
                     />
+                    {person.name.trim() && (
+                      <p className="mt-1 text-xs text-muted-foreground">Preview: {person.name.trim()}</p>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Input
@@ -431,12 +427,6 @@ export default function MeetingForm() {
             {meetingMode === "zoom" ? (
               <>
                 {renderZoomTable()}
-                {zoomNamesPreview && (
-                  <div className="mt-4 rounded-md border bg-muted/50 p-3">
-                    <p className="text-sm text-muted-foreground font-medium">Preview:</p>
-                    <p className="text-base font-semibold">{zoomNamesPreview}</p>
-                  </div>
-                )}
               </>
             ) : meetingMode === 'hall' ? (
                 <div className="mt-4 space-y-2">
