@@ -93,6 +93,8 @@ export default function MeetingForm() {
         if (savedTheme === 'dark') {
           document.documentElement.classList.add('dark');
         }
+      } else {
+        setTheme('light');
       }
     }
   }, []);
