@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'MeetingMate',
-  description: 'Attendance Reporting Made Easy',
+  title: 'JW Meeting Attendance',
+  description: 'Simple and quick attendance reporting via WhatsApp',
 };
 
 export default function RootLayout({

@@ -309,10 +309,10 @@ export default function MeetingForm() {
       <Card className="w-full shadow-lg">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">
-            Meeting Attendance
+            JW Meeting Attendance
           </CardTitle>
           <CardDescription>
-            Attendance Reporting Made Easy
+            Simple and quick attendance reporting via WhatsApp
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
