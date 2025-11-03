@@ -51,7 +51,6 @@ type Attendee = {
   count: number;
 };
 
-// Function to create 10 initial empty attendee rows
 const createInitialAttendees = (): Attendee[] => {
   return Array.from({ length: 10 }, (_, i) => ({
     id: Date.now() + i,
@@ -72,8 +71,7 @@ export default function MeetingForm() {
   );
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
-  const [hybridHallAttendance, setHybridHallAttendance] = useState<number>(0);
-  const [hybridZoomAttendance, setHybridZoomAttendance] = useState<number>(0);
+  const [zoomAttendance, setZoomAttendance] = useState<number>(0);
 
 
   const [generatedMessage, setGeneratedMessage] = useState("");
@@ -82,7 +80,9 @@ export default function MeetingForm() {
 
   useEffect(() => {
     setIsClient(true);
-    setDate(new Date());
+    if (typeof window !== 'undefined') {
+      setDate(new Date());
+    }
   }, []);
 
   const meetingType = useMemo(() => {
@@ -100,10 +100,10 @@ export default function MeetingForm() {
       return hallAttendance;
     }
     if (meetingMode === "hybrid") {
-      return hybridZoomAttendance + hybridHallAttendance;
+      return zoomAttendance + hallAttendance;
     }
     return zoomTableTotal;
-  }, [meetingMode, hallAttendance, zoomTableTotal, hybridZoomAttendance, hybridHallAttendance]);
+  }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
 
   const handleAddRow = () => {
     setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
@@ -153,7 +153,7 @@ export default function MeetingForm() {
       case "hybrid":
         modeEmoji = "💻+⛪️";
         modeText = "Zoom + Kingdom Hall";
-        zoomTotal = hybridZoomAttendance;
+        zoomTotal = zoomAttendance;
         break;
     }
 
@@ -165,7 +165,7 @@ export default function MeetingForm() {
     if (meetingMode === "hybrid") {
       message += `*Breakdown:*\n`;
       message += `Zoom: ${zoomTotal}\n`;
-      message += `Kingdom Hall: ${hybridHallAttendance}\n\n`;
+      message += `Kingdom Hall: ${hallAttendance}\n\n`;
     }
 
     if (meetingMode === "zoom") {
@@ -201,6 +201,13 @@ export default function MeetingForm() {
     const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank");
   };
+
+  const handleModeChange = (mode: MeetingMode) => {
+    if (mode === 'hybrid') {
+        setZoomAttendance(zoomTableTotal);
+    }
+    setMeetingMode(mode);
+  }
 
   const renderZoomTable = () => (
      <>
@@ -330,7 +337,7 @@ export default function MeetingForm() {
               <Label>Meeting Mode</Label>
               <RadioGroup
                 value={meetingMode}
-                onValueChange={(value: string) => setMeetingMode(value as MeetingMode)}
+                onValueChange={(value: string) => handleModeChange(value as MeetingMode)}
                 className="flex items-center space-x-4 pt-2"
               >
                 <div className="flex items-center space-x-2">
@@ -366,7 +373,7 @@ export default function MeetingForm() {
                         id="hall-attendance"
                         type="number"
                         min="0"
-                        value={hallAttendance}
+                        value={hallAttendance || ''}
                         onChange={(e) => setHallAttendance(Number(e.target.value))}
                         className="text-base w-48"
                     />
@@ -379,8 +386,8 @@ export default function MeetingForm() {
                         id="hybrid-zoom-attendance"
                         type="number"
                         min="0"
-                        value={hybridZoomAttendance}
-                        onChange={(e) => setHybridZoomAttendance(Number(e.target.value))}
+                        value={zoomAttendance || ''}
+                        onChange={(e) => setZoomAttendance(Number(e.target.value))}
                         className="text-base w-48"
                     />
                 </div>
@@ -390,8 +397,8 @@ export default function MeetingForm() {
                         id="hybrid-hall-attendance"
                         type="number"
                         min="0"
-                        value={hybridHallAttendance}
-                        onChange={(e) => setHybridHallAttendance(Number(e.target.value))}
+                        value={hallAttendance || ''}
+                        onChange={(e) => setHallAttendance(Number(e.target.value))}
                         className="text-base w-48"
                     />
                 </div>
