@@ -274,7 +274,7 @@ export default function MeetingForm() {
                     <Input
                       type="number"
                       min="0"
-                      value={person.count}
+                      value={person.count || ''}
                       onChange={(e) =>
                         handleAttendeeChange(person.id, "count", Number(e.target.value))
                       }
