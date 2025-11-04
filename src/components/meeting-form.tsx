@@ -101,59 +101,12 @@ export default function MeetingForm() {
       setMeetingMode("hall");
     }
   }, []);
-  
-  const handleThemeChange = (selectedTheme: Theme) => {
-    setTheme(selectedTheme);
-    localStorage.setItem("theme", selectedTheme);
-    if (selectedTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
 
   const meetingType = useMemo(() => {
     if (!date) return "";
     const day = getDay(date);
     return day === 0 || day === 6 ? "Weekend" : "Midweek";
   }, [date]);
-  
-  const zoomTableTotal = useMemo(() => {
-    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
-  }, [attendees]);
-  
-  const totalAttendance = useMemo(() => {
-    if (meetingMode === "hall") {
-      return hallAttendance;
-    }
-    if (meetingMode === "hall_zoom") {
-      return zoomAttendance + hallAttendance;
-    }
-    return zoomTableTotal;
-  }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
-
-  const handleAddRow = () => {
-    setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
-  };
-
-  const handleRemoveRow = (id: number) => {
-    setAttendees(attendees.filter((p) => p.id !== id));
-  };
-
-  const handleAttendeeChange = (
-    id: number,
-    field: "name" | "count",
-    value: string | number
-  ) => {
-    setAttendees(
-      attendees.map((p) => (p.id === id ? { ...p, [field]: value } : p))
-    );
-  };
-  
-  const handleDateSelect = (selectedDate: Date | undefined) => {
-    setDate(selectedDate);
-    setIsDatePickerOpen(false);
-  };
 
   const generateMessage = () => {
     if (!congregationName.trim()) {
@@ -214,6 +167,60 @@ export default function MeetingForm() {
     }
 
     setGeneratedMessage(message.trim());
+  };
+  
+  useEffect(() => {
+    if (generatedMessage) {
+      generateMessage();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meetingMode, hallAttendance, zoomAttendance, attendees, congregationName, date, meetingType]);
+  
+  const handleThemeChange = (selectedTheme: Theme) => {
+    setTheme(selectedTheme);
+    localStorage.setItem("theme", selectedTheme);
+    if (selectedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  const zoomTableTotal = useMemo(() => {
+    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
+  }, [attendees]);
+  
+  const totalAttendance = useMemo(() => {
+    if (meetingMode === "hall") {
+      return hallAttendance;
+    }
+    if (meetingMode === "hall_zoom") {
+      return zoomAttendance + hallAttendance;
+    }
+    return zoomTableTotal;
+  }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
+
+  const handleAddRow = () => {
+    setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
+  };
+
+  const handleRemoveRow = (id: number) => {
+    setAttendees(attendees.filter((p) => p.id !== id));
+  };
+
+  const handleAttendeeChange = (
+    id: number,
+    field: "name" | "count",
+    value: string | number
+  ) => {
+    setAttendees(
+      attendees.map((p) => (p.id === id ? { ...p, [field]: value } : p))
+    );
+  };
+  
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setDate(selectedDate);
+    setIsDatePickerOpen(false);
   };
 
   const copyToClipboard = () => {
