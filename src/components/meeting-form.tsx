@@ -129,7 +129,7 @@ export default function MeetingForm() {
     }
 
     const dateString = date ? format(date, "EEEE, d MMM yyyy") : "";
-    const meetingEmoji = meetingType === "Weekend" ? "🕊️" : "📖";
+    const meetingEmoji = "📖";
     
     let modeEmoji = "";
     let modeText = "";
@@ -583,4 +583,3 @@ export default function MeetingForm() {
     </div>
   );
 }
-
