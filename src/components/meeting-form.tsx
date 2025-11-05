@@ -83,6 +83,13 @@ export default function MeetingForm() {
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
+  
+  const meetingType = useMemo(() => {
+    if (!date) return "";
+    const day = getDay(date);
+    return day === 0 || day === 6 ? "Weekend" : "Midweek";
+  }, [date]);
+
   useEffect(() => {
     setIsClient(true);
     // Set date and theme only on client-side to avoid hydration mismatch
@@ -101,12 +108,6 @@ export default function MeetingForm() {
       setMeetingMode("hall");
     }
   }, []);
-
-  const meetingType = useMemo(() => {
-    if (!date) return "";
-    const day = getDay(date);
-    return day === 0 || day === 6 ? "Weekend" : "Midweek";
-  }, [date]);
 
   const generateMessage = () => {
     if (!congregationName.trim()) {
@@ -127,7 +128,7 @@ export default function MeetingForm() {
 
     switch(meetingMode) {
       case "hall":
-        modeEmoji = "⛪️";
+        modeEmoji = "🏠";
         modeText = "Kingdom Hall Attendance";
         break;
       case "zoom":
@@ -136,7 +137,7 @@ export default function MeetingForm() {
         zoomTotal = zoomTableTotal;
         break;
       case "hall_zoom":
-        modeEmoji = "⛪️+💻";
+        modeEmoji = "🏠+💻";
         modeText = "Kingdom Hall + Zoom Attendance";
         zoomTotal = zoomAttendance;
         break;
