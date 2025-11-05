@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -14,6 +15,7 @@ import {
   Users,
   Sun,
   Moon,
+  BookUser,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -46,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { WhatsappIcon } from "@/components/icons/whatsapp-icon";
+import { Switch } from "@/components/ui/switch";
 
 type Attendee = {
   id: number;
@@ -77,19 +80,21 @@ export default function MeetingForm() {
   const [hallAttendance, setHallAttendance] = useState<number>(0);
   const [zoomAttendance, setZoomAttendance] = useState<number>(0);
   const [theme, setTheme] = useState<Theme>("light");
-
+  
+  const [includePublisherStats, setIncludePublisherStats] = useState(false);
+  const [publishersPresent, setPublishersPresent] = useState<number>(0);
+  const [publishersAbsent, setPublishersAbsent] = useState<number>(0);
 
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
-  
   const meetingType = useMemo(() => {
     if (!date) return "";
     const day = getDay(date);
     return day === 0 || day === 6 ? "Weekend" : "Midweek";
   }, [date]);
-
+  
   useEffect(() => {
     setIsClient(true);
     // Set date and theme only on client-side to avoid hydration mismatch
@@ -108,6 +113,10 @@ export default function MeetingForm() {
       setMeetingMode("hall");
     }
   }, []);
+
+  const totalPublishers = useMemo(() => {
+    return (publishersPresent || 0) + (publishersAbsent || 0);
+  }, [publishersPresent, publishersAbsent]);
 
   const generateMessage = () => {
     if (!congregationName.trim()) {
@@ -151,7 +160,7 @@ export default function MeetingForm() {
     if (meetingMode === "hall_zoom") {
       message += `*Attendance List:*\n`;
       message += `Kingdom Hall: ${hallAttendance}\n`;
-      message += `Zoom: ${zoomTotal}\n`;
+      message += `Zoom: ${zoomTotal}\n\n`;
     }
 
     if (meetingMode === "zoom") {
@@ -164,7 +173,17 @@ export default function MeetingForm() {
         filledAttendees.forEach((p, index) => {
           message += `${index + 1}. ${p.name}: ${p.count}\n`;
         });
+        message += `\n`;
       }
+    }
+    
+    if (includePublisherStats && (meetingMode === 'hall' || meetingMode === 'hall_zoom')) {
+        if (publishersPresent > 0 || publishersAbsent > 0) {
+            message += `*Publisher Report:*\n`;
+            message += `Total Publishers: ${totalPublishers}\n`;
+            message += `Present: ${publishersPresent}\n`;
+            message += `Absent: ${publishersAbsent}\n`;
+        }
     }
 
     setGeneratedMessage(message.trim());
@@ -175,7 +194,7 @@ export default function MeetingForm() {
       generateMessage();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meetingMode, hallAttendance, zoomAttendance, attendees, congregationName, date, meetingType]);
+  }, [meetingMode, hallAttendance, zoomAttendance, attendees, congregationName, date, meetingType, includePublisherStats, publishersPresent, publishersAbsent]);
   
   const handleThemeChange = (selectedTheme: Theme) => {
     setTheme(selectedTheme);
@@ -316,6 +335,48 @@ export default function MeetingForm() {
       </>
   );
 
+  const renderPublisherStats = () => (
+    <div className="space-y-6 pt-4">
+        <div className="flex items-center space-x-2">
+            <Switch id="publisher-stats-toggle" checked={includePublisherStats} onCheckedChange={setIncludePublisherStats} />
+            <Label htmlFor="publisher-stats-toggle" className="flex items-center gap-2 text-base">
+                <BookUser className="h-5 w-5" />
+                Add Publisher Report
+            </Label>
+        </div>
+
+        {includePublisherStats && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg animate-in fade-in-50">
+                 <div className="space-y-2">
+                    <Label htmlFor="publishers-present">Publishers Present</Label>
+                    <Input
+                        id="publishers-present"
+                        type="number"
+                        min="0"
+                        value={publishersPresent || ''}
+                        onChange={(e) => setPublishersPresent(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="publishers-absent">Publishers Absent</Label>
+                    <Input
+                        id="publishers-absent"
+                        type="number"
+                        min="0"
+                        value={publishersAbsent || ''}
+                        onChange={(e) => setPublishersAbsent(Number(e.target.value))}
+                        className="text-base w-48"
+                    />
+                </div>
+                <div className="md:col-span-2 text-right font-bold text-lg">
+                    Total Publishers: {totalPublishers}
+                </div>
+            </div>
+        )}
+    </div>
+  );
+
   if (!isClient) {
     // Render a skeleton or null on the server to prevent hydration mismatch
     return null;
@@ -437,17 +498,20 @@ export default function MeetingForm() {
                 {renderZoomTable()}
               </>
             ) : meetingMode === 'hall' ? (
-                <div className="mt-4 space-y-2">
-                    <Label htmlFor="hall-attendance">Number present at Kingdom Hall</Label>
-                    <Input
-                        id="hall-attendance"
-                        type="number"
-                        min="0"
-                        value={hallAttendance || ''}
-                        onChange={(e) => setHallAttendance(Number(e.target.value))}
-                        className="text-base w-48"
-                    />
-                </div>
+                <>
+                    <div className="mt-4 space-y-2">
+                        <Label htmlFor="hall-attendance">Number present at Kingdom Hall</Label>
+                        <Input
+                            id="hall-attendance"
+                            type="number"
+                            min="0"
+                            value={hallAttendance || ''}
+                            onChange={(e) => setHallAttendance(Number(e.target.value))}
+                            className="text-base w-48"
+                        />
+                    </div>
+                    {renderPublisherStats()}
+                </>
             ) : (
               <div className="space-y-6">
                  <div className="mt-4 space-y-2">
@@ -475,6 +539,7 @@ export default function MeetingForm() {
                 <div className="text-right font-bold text-xl">
                     Grand Total: {totalAttendance}
                 </div>
+                {renderPublisherStats()}
               </div>
             )}
           </div>
@@ -518,3 +583,4 @@ export default function MeetingForm() {
     </div>
   );
 }
+
