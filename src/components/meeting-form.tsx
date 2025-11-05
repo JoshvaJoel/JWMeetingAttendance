@@ -113,7 +113,7 @@ export default function MeetingForm() {
       setMeetingMode("hall");
     }
   }, []);
-
+  
   const totalPublishers = useMemo(() => {
     return (publishersPresent || 0) + (publishersAbsent || 0);
   }, [publishersPresent, publishersAbsent]);
@@ -390,7 +390,7 @@ export default function MeetingForm() {
             JW Meeting Attendance
           </CardTitle>
           <CardDescription>
-            Simple and quick attendance reporting via WhatsApp
+            A lightweight, client-side web app that generates WhatsApp meeting attendance messages — no data is collected, stored, or transmitted.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -583,3 +583,5 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
