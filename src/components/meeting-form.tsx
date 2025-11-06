@@ -58,6 +58,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import InstallPwaButton from "./install-pwa-button";
 
 type Attendee = {
   id: number;
@@ -100,6 +101,20 @@ export default function MeetingForm() {
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
   
+  const zoomTableTotal = useMemo(() => {
+    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
+  }, [attendees]);
+
+  const totalAttendance = useMemo(() => {
+    if (meetingMode === "hall") {
+      return hallAttendance;
+    }
+    if (meetingMode === "hall_zoom") {
+      return zoomAttendance + hallAttendance;
+    }
+    return zoomTableTotal;
+  }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
+
   useEffect(() => {
     setIsClient(true);
     // Set date and theme only on client-side to avoid hydration mismatch
@@ -128,20 +143,6 @@ export default function MeetingForm() {
   const totalPublishers = useMemo(() => {
     return (publishersPresent || 0) + (publishersAbsent || 0);
   }, [publishersPresent, publishersAbsent]);
-
-  const zoomTableTotal = useMemo(() => {
-    return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
-  }, [attendees]);
-  
-  const totalAttendance = useMemo(() => {
-    if (meetingMode === "hall") {
-      return hallAttendance;
-    }
-    if (meetingMode === "hall_zoom") {
-      return zoomAttendance + hallAttendance;
-    }
-    return zoomTableTotal;
-  }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
   
   useEffect(() => {
     const generateMessage = () => {
@@ -414,9 +415,12 @@ export default function MeetingForm() {
     <div className="w-full max-w-3xl space-y-8">
       <Card className="w-full shadow-lg">
         <CardHeader>
-          <CardTitle className="text-3xl font-headline">
-            JW Meeting Attendance
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-3xl font-headline">
+              JW Meeting Attendance
+            </CardTitle>
+            <InstallPwaButton />
+          </div>
           <CardDescription>
             A lightweight, client-side web app that generates WhatsApp meeting attendance messages — no data is collected, stored, or transmitted.
           </CardDescription>
@@ -619,3 +623,4 @@ export default function MeetingForm() {
     
 
     
+
