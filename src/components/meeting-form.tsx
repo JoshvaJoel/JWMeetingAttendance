@@ -129,94 +129,6 @@ export default function MeetingForm() {
     return (publishersPresent || 0) + (publishersAbsent || 0);
   }, [publishersPresent, publishersAbsent]);
 
-  const generateMessage = () => {
-    if (!congregationName.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Required Field",
-        description: "Please enter the Congregation Name.",
-      });
-      return;
-    }
-
-    const dateString = date ? format(date, "EEEE, d MMM yyyy") : "";
-    const meetingEmoji = "📖";
-    
-    let modeEmoji = "";
-    let modeText = "";
-    let zoomTotal = 0;
-
-    switch(meetingMode) {
-      case "hall":
-        modeEmoji = "🏠";
-        modeText = "Kingdom Hall Attendance";
-        break;
-      case "zoom":
-        modeEmoji = "💻";
-        modeText = "Zoom Attendance";
-        zoomTotal = zoomTableTotal;
-        break;
-      case "hall_zoom":
-        modeEmoji = "🏠+💻";
-        modeText = "Kingdom Hall + Zoom Attendance";
-        zoomTotal = zoomAttendance;
-        break;
-    }
-
-    let message = `*${congregationName}*\n`;
-    message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
-    message += `${modeEmoji} ${modeText}\n\n`;
-    message += `*📊 Total Attendance: ${totalAttendance}*\n\n`;
-
-    if (meetingMode === "hall_zoom") {
-      message += `*Attendance List:*\n`;
-      message += `Kingdom Hall: ${hallAttendance}\n`;
-      message += `Zoom: ${zoomTotal}\n\n`;
-    }
-
-    if (meetingMode === "zoom") {
-      const filledAttendees = attendees
-        .filter((p) => p.name.trim() !== "" && p.count > 0)
-        .sort((a, b) => a.name.localeCompare(b.name));
-
-      if (filledAttendees.length > 0) {
-        message += `*Attendance List:*\n`;
-        filledAttendees.forEach((p, index) => {
-          message += `${index + 1}. ${p.name}: ${p.count}\n`;
-        });
-        message += `\n`;
-      }
-    }
-    
-    if (includePublisherStats && (meetingMode === 'hall' || meetingMode === 'hall_zoom')) {
-        if (publishersPresent > 0 || publishersAbsent > 0) {
-            message += `*Publisher Report:*\n`;
-            message += `Total Publishers: ${totalPublishers}\n`;
-            message += `Present: ${publishersPresent}\n`;
-            message += `Absent: ${publishersAbsent}\n`;
-        }
-    }
-
-    setGeneratedMessage(message.trim());
-  };
-  
-  useEffect(() => {
-    if (generatedMessage) {
-      generateMessage();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meetingMode, hallAttendance, zoomAttendance, attendees, congregationName, date, meetingType, includePublisherStats, publishersPresent, publishersAbsent]);
-  
-  const handleThemeChange = (selectedTheme: Theme) => {
-    setTheme(selectedTheme);
-    localStorage.setItem("theme", selectedTheme);
-    if (selectedTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
-
   const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
   }, [attendees]);
@@ -230,6 +142,83 @@ export default function MeetingForm() {
     }
     return zoomTableTotal;
   }, [meetingMode, hallAttendance, zoomTableTotal, zoomAttendance]);
+  
+  useEffect(() => {
+    const generateMessage = () => {
+      const dateString = date ? format(date, "EEEE, d MMM yyyy") : "";
+      const meetingEmoji = "📖";
+      
+      let modeEmoji = "";
+      let modeText = "";
+      let zoomTotal = 0;
+
+      switch(meetingMode) {
+        case "hall":
+          modeEmoji = "🏠";
+          modeText = "Kingdom Hall Attendance";
+          break;
+        case "zoom":
+          modeEmoji = "💻";
+          modeText = "Zoom Attendance";
+          zoomTotal = zoomTableTotal;
+          break;
+        case "hall_zoom":
+          modeEmoji = "🏠+💻";
+          modeText = "Kingdom Hall + Zoom Attendance";
+          zoomTotal = zoomAttendance;
+          break;
+      }
+
+      let message = congregationName.trim() ? `*${congregationName}*\n` : '';
+      message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
+      message += `${modeEmoji} ${modeText}\n\n`;
+      message += `*📊 Total Attendance: ${totalAttendance}*\n\n`;
+
+      if (meetingMode === "hall_zoom") {
+        message += `*Attendance List:*\n`;
+        message += `Kingdom Hall: ${hallAttendance}\n`;
+        message += `Zoom: ${zoomTotal}\n\n`;
+      }
+
+      if (meetingMode === "zoom") {
+        const filledAttendees = attendees
+          .filter((p) => p.name.trim() !== "" && p.count > 0)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        if (filledAttendees.length > 0) {
+          message += `*Attendance List:*\n`;
+          filledAttendees.forEach((p, index) => {
+            message += `${index + 1}. ${p.name}: ${p.count}\n`;
+          });
+          message += `\n`;
+        }
+      }
+      
+      if (includePublisherStats && (meetingMode === 'hall' || meetingMode === 'hall_zoom')) {
+          if (publishersPresent > 0 || publishersAbsent > 0) {
+              message += `*Publisher Report:*\n`;
+              message += `Total Publishers: ${totalPublishers}\n`;
+              message += `Present: ${publishersPresent}\n`;
+              message += `Absent: ${publishersAbsent}\n`;
+          }
+      }
+
+      setGeneratedMessage(message.trim());
+    };
+
+    generateMessage();
+
+  }, [congregationName, date, meetingType, meetingMode, hallAttendance, zoomAttendance, attendees, zoomTableTotal, totalAttendance, includePublisherStats, publishersPresent, publishersAbsent, totalPublishers]);
+  
+  const handleThemeChange = (selectedTheme: Theme) => {
+    setTheme(selectedTheme);
+    localStorage.setItem("theme", selectedTheme);
+    if (selectedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const handleAddRow = () => {
     setAttendees([...attendees, { id: Date.now(), name: "", count: 0 }]);
@@ -442,7 +431,6 @@ export default function MeetingForm() {
                 value={congregationName}
                 onChange={(e) => setCongregationName(e.target.value)}
                 className="text-base"
-                required
                 autoComplete="organization"
               />
             </div>
@@ -594,12 +582,6 @@ export default function MeetingForm() {
             )}
           </div>
         </CardContent>
-        <CardFooter className="flex-col items-stretch space-y-4">
-          <Button onClick={generateMessage} size="lg" className="text-base">
-            <WhatsappIcon className="mr-2 h-5 w-5" />
-            Submit
-          </Button>
-        </CardFooter>
       </Card>
 
       {generatedMessage && (
