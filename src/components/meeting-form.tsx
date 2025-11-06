@@ -49,6 +49,13 @@ import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { WhatsappIcon } from "@/components/icons/whatsapp-icon";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Attendee = {
   id: number;
@@ -65,6 +72,7 @@ const createInitialAttendees = (): Attendee[] => {
 };
 
 type MeetingMode = "hall" | "zoom" | "hall_zoom";
+type MeetingType = "Midweek" | "Weekend";
 type Theme = "light" | "dark";
 
 export default function MeetingForm() {
@@ -81,6 +89,7 @@ export default function MeetingForm() {
   const [zoomAttendance, setZoomAttendance] = useState<number>(0);
   const [theme, setTheme] = useState<Theme>("light");
   
+  const [meetingType, setMeetingType] = useState<MeetingType>("Midweek");
   const [includePublisherStats, setIncludePublisherStats] = useState(false);
   const [publishersPresent, setPublishersPresent] = useState<number>(0);
   const [publishersAbsent, setPublishersAbsent] = useState<number>(0);
@@ -88,18 +97,17 @@ export default function MeetingForm() {
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
-
-  const meetingType = useMemo(() => {
-    if (!date) return "";
-    const day = getDay(date);
-    return day === 0 || day === 6 ? "Weekend" : "Midweek";
-  }, [date]);
   
   useEffect(() => {
     setIsClient(true);
     // Set date and theme only on client-side to avoid hydration mismatch
     if (typeof window !== 'undefined') {
-      setDate(new Date());
+      const today = new Date();
+      setDate(today);
+      
+      const day = getDay(today);
+      setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
+
       const savedTheme = localStorage.getItem("theme") as Theme | null;
       if (savedTheme) {
         setTheme(savedTheme);
@@ -112,8 +120,9 @@ export default function MeetingForm() {
       // Set default meeting mode
       setMeetingMode("hall");
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  
+
   const totalPublishers = useMemo(() => {
     return (publishersPresent || 0) + (publishersAbsent || 0);
   }, [publishersPresent, publishersAbsent]);
@@ -239,7 +248,13 @@ export default function MeetingForm() {
   };
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
+    if (!selectedDate) {
+        setIsDatePickerOpen(false);
+        return;
+    }
     setDate(selectedDate);
+    const day = getDay(selectedDate);
+    setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
     setIsDatePickerOpen(false);
   };
 
@@ -436,7 +451,18 @@ export default function MeetingForm() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label>Meeting Type</Label>
-              <Input value={meetingType} disabled className="text-base" />
+              <Select
+                value={meetingType}
+                onValueChange={(value) => setMeetingType(value as MeetingType)}
+              >
+                <SelectTrigger className="text-base">
+                  <SelectValue placeholder="Select meeting type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Midweek">Midweek</SelectItem>
+                  <SelectItem value="Weekend">Weekend</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label>Meeting Mode</Label>
@@ -583,5 +609,3 @@ export default function MeetingForm() {
     </div>
   );
 }
-
-    
