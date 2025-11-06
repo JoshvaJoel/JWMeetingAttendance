@@ -16,6 +16,8 @@ import {
   Sun,
   Moon,
   BookUser,
+  ArrowDownAZ,
+  ArrowUpAZ,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -83,7 +85,7 @@ export default function MeetingForm() {
   const [attendees, setAttendees] = useState<Attendee[]>(
     createInitialAttendees()
   );
-  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [date, setDate] = useState<Date | undefined>(new Date());
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [hallAttendance, setHallAttendance] = useState<number>(0);
   const [zoomAttendance, setZoomAttendance] = useState<number>(0);
@@ -248,14 +250,13 @@ export default function MeetingForm() {
   };
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
+    setIsDatePickerOpen(false);
     if (!selectedDate) {
-        setIsDatePickerOpen(false);
         return;
     }
     setDate(selectedDate);
     const day = getDay(selectedDate);
     setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
-    setIsDatePickerOpen(false);
   };
 
   const copyToClipboard = () => {
@@ -281,6 +282,17 @@ export default function MeetingForm() {
         setZoomAttendance(zoomTableTotal);
     }
     setMeetingMode(mode);
+  }
+
+  const sortAttendees = (direction: 'asc' | 'desc') => {
+    const sorted = [...attendees].sort((a, b) => {
+        if (direction === 'asc') {
+            return a.name.localeCompare(b.name);
+        } else {
+            return b.name.localeCompare(a.name);
+        }
+    });
+    setAttendees(sorted);
   }
 
   const renderZoomTable = () => (
@@ -339,10 +351,18 @@ export default function MeetingForm() {
           </Table>
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <Button onClick={handleAddRow} variant="outline">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Row
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={handleAddRow} variant="outline">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Row
+            </Button>
+            <Button onClick={() => sortAttendees('asc')} variant="outline" size="icon" aria-label="Sort A-Z">
+                <ArrowDownAZ className="h-4 w-4" />
+            </Button>
+             <Button onClick={() => sortAttendees('desc')} variant="outline" size="icon" aria-label="Sort Z-A">
+                <ArrowUpAZ className="h-4 w-4" />
+            </Button>
+          </div>
           <div className="text-right font-bold text-lg">
             Total Zoom: {zoomTableTotal}
           </div>
@@ -609,3 +629,5 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
