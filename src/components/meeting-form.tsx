@@ -285,18 +285,30 @@ export default function MeetingForm() {
   }
 
   const sortAttendees = (direction: 'asc' | 'desc') => {
-    const sorted = [...attendees].sort((a, b) => {
+    const filled = attendees.filter(p => p.name.trim() !== '');
+    const empty = attendees.filter(p => p.name.trim() === '');
+
+    const sortedFilled = filled.sort((a, b) => {
         if (direction === 'asc') {
             return a.name.localeCompare(b.name);
         } else {
             return b.name.localeCompare(a.name);
         }
     });
-    setAttendees(sorted);
-  }
+
+    setAttendees([...sortedFilled, ...empty]);
+}
 
   const renderZoomTable = () => (
      <>
+        <div className="flex items-center justify-start gap-2 py-4">
+            <Button onClick={() => sortAttendees('asc')} variant="outline" size="icon" aria-label="Sort A-Z">
+                <ArrowDownAZ className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => sortAttendees('desc')} variant="outline" size="icon" aria-label="Sort Z-A">
+                <ArrowUpAZ className="h-4 w-4" />
+            </Button>
+        </div>
         <div className="mt-2 rounded-lg border">
           <Table>
             <TableHeader>
@@ -351,18 +363,10 @@ export default function MeetingForm() {
           </Table>
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <div className="flex gap-2">
-            <Button onClick={handleAddRow} variant="outline">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Row
-            </Button>
-            <Button onClick={() => sortAttendees('asc')} variant="outline" size="icon" aria-label="Sort A-Z">
-                <ArrowDownAZ className="h-4 w-4" />
-            </Button>
-             <Button onClick={() => sortAttendees('desc')} variant="outline" size="icon" aria-label="Sort Z-A">
-                <ArrowUpAZ className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button onClick={handleAddRow} variant="outline">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Row
+          </Button>
           <div className="text-right font-bold text-lg">
             Total Zoom: {zoomTableTotal}
           </div>
@@ -629,5 +633,7 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
 
     
