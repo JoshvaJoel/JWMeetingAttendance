@@ -336,6 +336,9 @@ export default function MeetingForm() {
                       }
                       className="w-full text-base"
                     />
+                    {person.count > 0 && (
+                      <p className="mt-1 text-base">{person.count}</p>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -623,4 +626,5 @@ export default function MeetingForm() {
     
 
     
+
 
