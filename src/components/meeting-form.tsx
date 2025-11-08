@@ -71,7 +71,7 @@ type Attendee = {
 };
 
 const createInitialAttendees = (): Attendee[] => {
-  return Array.from({ length: 10 }, (_, i) => ({
+  return Array.from({ length: 5 }, (_, i) => ({
     id: Date.now() + i,
     name: "",
     count: 0,
@@ -192,7 +192,7 @@ export default function MeetingForm() {
       };
 
       if (meetingMode === "hall_zoom") {
-        sectionContents.list = `*📋 Attendance List:*\nKingdom Hall: ${hallAttendance}\nZoom: ${zoomTotal}`;
+        sectionContents.list = `*📋 Attendance List:*\n🏠 Kingdom Hall: ${hallAttendance}\n💻 Zoom: ${zoomTotal}`;
       } else if (meetingMode === "zoom") {
         const filledAttendees = attendees
           .filter((p) => p.name.trim() !== "" && p.count > 0)
@@ -701,5 +701,7 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
 
     
