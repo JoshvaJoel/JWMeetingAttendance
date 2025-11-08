@@ -192,14 +192,14 @@ export default function MeetingForm() {
       };
 
       if (meetingMode === "hall_zoom") {
-        sectionContents.list = `*Attendance List:*\nKingdom Hall: ${hallAttendance}\nZoom: ${zoomTotal}`;
+        sectionContents.list = `*📋 Attendance List:*\nKingdom Hall: ${hallAttendance}\nZoom: ${zoomTotal}`;
       } else if (meetingMode === "zoom") {
         const filledAttendees = attendees
           .filter((p) => p.name.trim() !== "" && p.count > 0)
           .sort((a, b) => a.name.localeCompare(b.name));
 
         if (filledAttendees.length > 0) {
-          let listString = `*Attendance List:*\n`;
+          let listString = `*📋 Attendance List:*\n`;
           filledAttendees.forEach((p, index) => {
             listString += `${index + 1}. ${p.name}: ${p.count}\n`;
           });
@@ -209,7 +209,7 @@ export default function MeetingForm() {
 
       if (includePublisherStats && (meetingMode === 'hall' || meetingMode === 'hall_zoom')) {
         if (publishersPresent > 0 || publishersAbsent > 0) {
-          sectionContents.publishers = `*Publisher Report:*\nTotal Publishers: ${totalPublishers}\nPresent: ${publishersPresent}\nAbsent: ${publishersAbsent}`;
+          sectionContents.publishers = `*👥 Publisher Report:*\n🗂️ Total Publishers: ${totalPublishers}\n✅ Present: ${publishersPresent}\n❌ Absent: ${publishersAbsent}`;
         }
       }
 
