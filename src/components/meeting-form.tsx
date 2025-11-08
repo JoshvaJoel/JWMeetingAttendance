@@ -20,6 +20,7 @@ import {
   ArrowUpAZ,
   ArrowUp,
   ArrowDown,
+  ArrowDownUp,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -111,6 +112,7 @@ export default function MeetingForm() {
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [sectionOrder, setSectionOrder] = useState<MessageSection[]>(['total', 'list', 'publishers']);
+  const [showRearrange, setShowRearrange] = useState(false);
   
   const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
@@ -435,43 +437,52 @@ export default function MeetingForm() {
 
   const renderRearrangeSection = () => (
     <div className="space-y-4 pt-4">
-        <Label className="text-lg font-medium">Rearrange Message</Label>
-        <div className="p-4 border rounded-lg space-y-2">
-            {sectionOrder.map((section, index) => {
-                // Only show rearrange option if the section will have content
-                const showPublisher = includePublisherStats && (publishersPresent > 0 || publishersAbsent > 0);
-                const showList = meetingMode === 'hall_zoom' || (meetingMode === 'zoom' && attendees.some(p => p.name.trim() !== '' && p.count > 0));
-
-                if (section === 'publishers' && !showPublisher) return null;
-                if (section === 'list' && !showList) return null;
-
-                return (
-                    <div key={section} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
-                        <span className="font-medium">{sectionLabels[section]}</span>
-                        <div className="flex gap-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleSectionOrderChange(index, 'up')}
-                                disabled={index === 0}
-                                aria-label={`Move ${sectionLabels[section]} up`}
-                            >
-                                <ArrowUp className="h-4 w-4" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleSectionOrderChange(index, 'down')}
-                                disabled={index === sectionOrder.length - 1}
-                                aria-label={`Move ${sectionLabels[section]} down`}
-                            >
-                                <ArrowDown className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </div>
-                );
-            })}
+        <div className="flex items-center space-x-2">
+          <Switch id="rearrange-toggle" checked={showRearrange} onCheckedChange={setShowRearrange} />
+          <Label htmlFor="rearrange-toggle" className="flex items-center gap-2 text-base">
+            <ArrowDownUp className="h-5 w-5" />
+            Rearrange Message
+          </Label>
         </div>
+        
+        {showRearrange && (
+          <div className="p-4 border rounded-lg space-y-2 animate-in fade-in-50">
+              {sectionOrder.map((section, index) => {
+                  // Only show rearrange option if the section will have content
+                  const showPublisher = includePublisherStats && (publishersPresent > 0 || publishersAbsent > 0);
+                  const showList = meetingMode === 'hall_zoom' || (meetingMode === 'zoom' && attendees.some(p => p.name.trim() !== '' && p.count > 0));
+
+                  if (section === 'publishers' && !showPublisher) return null;
+                  if (section === 'list' && !showList) return null;
+
+                  return (
+                      <div key={section} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
+                          <span className="font-medium">{sectionLabels[section]}</span>
+                          <div className="flex gap-1">
+                              <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleSectionOrderChange(index, 'up')}
+                                  disabled={index === 0}
+                                  aria-label={`Move ${sectionLabels[section]} up`}
+                              >
+                                  <ArrowUp className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleSectionOrderChange(index, 'down')}
+                                  disabled={index === sectionOrder.length - 1}
+                                  aria-label={`Move ${sectionLabels[section]} down`}
+                              >
+                                  <ArrowDown className="h-4 w-4" />
+                              </Button>
+                          </div>
+                      </div>
+                  );
+              })}
+          </div>
+        )}
     </div>
   );
 
@@ -690,12 +701,5 @@ export default function MeetingForm() {
     </div>
   );
 }
-
-    
-
-    
-
-
-
 
     
