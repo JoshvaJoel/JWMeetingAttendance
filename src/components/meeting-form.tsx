@@ -18,6 +18,8 @@ import {
   BookUser,
   ArrowDownAZ,
   ArrowUpAZ,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -59,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import InstallPwaButton from "./install-pwa-button";
+import { Separator } from "./ui/separator";
 
 type Attendee = {
   id: number;
@@ -77,6 +80,13 @@ const createInitialAttendees = (): Attendee[] => {
 type MeetingMode = "hall" | "zoom" | "hall_zoom";
 type MeetingType = "Midweek" | "Weekend";
 type Theme = "light" | "dark";
+type MessageSection = "total" | "list" | "publishers";
+
+const sectionLabels: Record<MessageSection, string> = {
+  total: "Total Attendance",
+  list: "Attendance List",
+  publishers: "Publisher Report",
+};
 
 export default function MeetingForm() {
   const { toast } = useToast();
@@ -100,6 +110,7 @@ export default function MeetingForm() {
   const [generatedMessage, setGeneratedMessage] = useState("");
   const [isCopied, setIsCopied] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [sectionOrder, setSectionOrder] = useState<MessageSection[]>(['total', 'list', 'publishers']);
   
   const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
@@ -169,47 +180,48 @@ export default function MeetingForm() {
           zoomTotal = zoomAttendance;
           break;
       }
+      
+      const header = `${congregationName.trim() ? `*${congregationName}*\n` : ''}${meetingEmoji} ${meetingType} Meeting - ${dateString}\n${modeEmoji} ${modeText}\n\n`;
 
-      let message = congregationName.trim() ? `*${congregationName}*\n` : '';
-      message += `${meetingEmoji} ${meetingType} Meeting - ${dateString}\n`;
-      message += `${modeEmoji} ${modeText}\n\n`;
-      message += `*📊 Total Attendance: ${totalAttendance}*\n\n`;
+      const sectionContents: Record<MessageSection, string> = {
+        total: `*📊 Total Attendance: ${totalAttendance}*`,
+        list: "",
+        publishers: "",
+      };
 
       if (meetingMode === "hall_zoom") {
-        message += `*Attendance List:*\n`;
-        message += `Kingdom Hall: ${hallAttendance}\n`;
-        message += `Zoom: ${zoomTotal}\n\n`;
-      }
-
-      if (meetingMode === "zoom") {
+        sectionContents.list = `*Attendance List:*\nKingdom Hall: ${hallAttendance}\nZoom: ${zoomTotal}`;
+      } else if (meetingMode === "zoom") {
         const filledAttendees = attendees
           .filter((p) => p.name.trim() !== "" && p.count > 0)
           .sort((a, b) => a.name.localeCompare(b.name));
 
         if (filledAttendees.length > 0) {
-          message += `*Attendance List:*\n`;
+          let listString = `*Attendance List:*\n`;
           filledAttendees.forEach((p, index) => {
-            message += `${index + 1}. ${p.name}: ${p.count}\n`;
+            listString += `${index + 1}. ${p.name}: ${p.count}\n`;
           });
-          message += `\n`;
+          sectionContents.list = listString.trim();
         }
       }
-      
+
       if (includePublisherStats && (meetingMode === 'hall' || meetingMode === 'hall_zoom')) {
-          if (publishersPresent > 0 || publishersAbsent > 0) {
-              message += `*Publisher Report:*\n`;
-              message += `Total Publishers: ${totalPublishers}\n`;
-              message += `Present: ${publishersPresent}\n`;
-              message += `Absent: ${publishersAbsent}\n`;
-          }
+        if (publishersPresent > 0 || publishersAbsent > 0) {
+          sectionContents.publishers = `*Publisher Report:*\nTotal Publishers: ${totalPublishers}\nPresent: ${publishersPresent}\nAbsent: ${publishersAbsent}`;
+        }
       }
 
-      setGeneratedMessage(message.trim());
+      const orderedSections = sectionOrder
+        .map(section => sectionContents[section])
+        .filter(content => content.trim() !== "")
+        .join("\n\n");
+
+      setGeneratedMessage(`${header}${orderedSections}`.trim());
     };
 
     generateMessage();
 
-  }, [congregationName, date, meetingType, meetingMode, hallAttendance, zoomAttendance, attendees, zoomTableTotal, totalAttendance, includePublisherStats, publishersPresent, publishersAbsent, totalPublishers]);
+  }, [congregationName, date, meetingType, meetingMode, hallAttendance, zoomAttendance, attendees, zoomTableTotal, totalAttendance, includePublisherStats, publishersPresent, publishersAbsent, totalPublishers, sectionOrder]);
   
   const handleThemeChange = (selectedTheme: Theme) => {
     setTheme(selectedTheme);
@@ -287,7 +299,19 @@ export default function MeetingForm() {
     });
 
     setAttendees([...sortedFilled, ...empty]);
-}
+  }
+
+  const handleSectionOrderChange = (index: number, direction: 'up' | 'down') => {
+    const newOrder = [...sectionOrder];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+
+    if (targetIndex >= 0 && targetIndex < newOrder.length) {
+      const temp = newOrder[index];
+      newOrder[index] = newOrder[targetIndex];
+      newOrder[targetIndex] = temp;
+      setSectionOrder(newOrder);
+    }
+  };
 
   const renderZoomTable = () => (
      <>
@@ -406,6 +430,48 @@ export default function MeetingForm() {
                 </div>
             </div>
         )}
+    </div>
+  );
+
+  const renderRearrangeSection = () => (
+    <div className="space-y-4 pt-4">
+        <Label className="text-lg font-medium">Rearrange Message</Label>
+        <div className="p-4 border rounded-lg space-y-2">
+            {sectionOrder.map((section, index) => {
+                // Only show rearrange option if the section will have content
+                const showPublisher = includePublisherStats && (publishersPresent > 0 || publishersAbsent > 0);
+                const showList = meetingMode === 'hall_zoom' || (meetingMode === 'zoom' && attendees.some(p => p.name.trim() !== '' && p.count > 0));
+
+                if (section === 'publishers' && !showPublisher) return null;
+                if (section === 'list' && !showList) return null;
+
+                return (
+                    <div key={section} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
+                        <span className="font-medium">{sectionLabels[section]}</span>
+                        <div className="flex gap-1">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleSectionOrderChange(index, 'up')}
+                                disabled={index === 0}
+                                aria-label={`Move ${sectionLabels[section]} up`}
+                            >
+                                <ArrowUp className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleSectionOrderChange(index, 'down')}
+                                disabled={index === sectionOrder.length - 1}
+                                aria-label={`Move ${sectionLabels[section]} down`}
+                            >
+                                <ArrowDown className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
     </div>
   );
 
@@ -588,6 +654,8 @@ export default function MeetingForm() {
               </div>
             )}
           </div>
+          <Separator />
+          {renderRearrangeSection()}
         </CardContent>
       </Card>
 
@@ -628,3 +696,6 @@ export default function MeetingForm() {
     
 
 
+
+
+    
