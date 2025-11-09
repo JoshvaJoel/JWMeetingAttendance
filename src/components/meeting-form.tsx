@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { format, getDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -113,6 +113,7 @@ export default function MeetingForm() {
   const [isClient, setIsClient] = useState(false);
   const [sectionOrder, setSectionOrder] = useState<MessageSection[]>(['total', 'list', 'publishers']);
   const [showRearrange, setShowRearrange] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   
   const zoomTableTotal = useMemo(() => {
     return attendees.reduce((total, p) => total + Number(p.count || 0), 0);
@@ -224,6 +225,13 @@ export default function MeetingForm() {
     generateMessage();
 
   }, [congregationName, date, meetingType, meetingMode, hallAttendance, zoomAttendance, attendees, zoomTableTotal, totalAttendance, includePublisherStats, publishersPresent, publishersAbsent, totalPublishers, sectionOrder]);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [generatedMessage]);
   
   const handleThemeChange = (selectedTheme: Theme) => {
     setTheme(selectedTheme);
@@ -677,9 +685,10 @@ export default function MeetingForm() {
           </CardHeader>
           <CardContent>
             <Textarea
+              ref={textareaRef}
               readOnly
               value={generatedMessage}
-              className="h-48 text-base whitespace-pre-wrap"
+              className="text-base whitespace-pre-wrap overflow-hidden resize-none"
             />
           </CardContent>
           <CardFooter className="flex items-center gap-4">
@@ -701,7 +710,5 @@ export default function MeetingForm() {
     </div>
   );
 }
-
-    
 
     
