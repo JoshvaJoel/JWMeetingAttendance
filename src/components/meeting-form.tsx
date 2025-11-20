@@ -519,7 +519,7 @@ export default function MeetingForm() {
               <Label htmlFor="congregation">Congregation Name</Label>
               <Input
                 id="congregation"
-                placeholder="e.g., Chetpet Congregation"
+                placeholder="e.g., Greenfield Congregation"
                 value={congregationName}
                 onChange={(e) => setCongregationName(e.target.value)}
                 className="text-base"
