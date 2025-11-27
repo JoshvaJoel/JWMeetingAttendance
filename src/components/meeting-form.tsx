@@ -510,7 +510,7 @@ export default function MeetingForm() {
             <InstallPwaButton />
           </div>
           <CardDescription>
-            A lightweight, client-side web app that generates WhatsApp meeting attendance messages — no data is collected, stored, or transmitted.
+            A real-time, browser-only generator for WhatsApp attendance messages — updates instantly as you type and never stores any data.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
