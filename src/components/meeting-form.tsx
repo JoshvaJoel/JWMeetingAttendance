@@ -184,7 +184,7 @@ export default function MeetingForm() {
           break;
       }
       
-      const header = `${congregationName.trim() ? `*${congregationName}*\n` : ''}${meetingEmoji} ${meetingType} Meeting - ${dateString}\n${modeEmoji} ${modeText}\n\n`;
+      const header = `${congregationName.trim() ? `*${congregationName.trim()}*\n` : ''}${meetingEmoji} ${meetingType} Meeting - ${dateString}\n${modeEmoji} ${modeText}\n\n`;
 
       const sectionContents: Record<MessageSection, string> = {
         total: `*📊 Total Attendance: ${totalAttendance}*`,
@@ -710,5 +710,7 @@ export default function MeetingForm() {
     </div>
   );
 }
+
+    
 
     
