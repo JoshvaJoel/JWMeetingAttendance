@@ -11,7 +11,6 @@ import {
   ClipboardCheck,
   Building,
   Video,
-  Share2,
   Users,
   Sun,
   Moon,
@@ -701,7 +700,7 @@ export default function MeetingForm() {
               {isCopied ? "Copied" : "Copy Message"}
             </Button>
             <Button onClick={shareToWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90">
-               <Share2 className="mr-2" />
+               <WhatsappIcon className="mr-2" />
               Share to WhatsApp
             </Button>
           </CardFooter>
@@ -710,7 +709,3 @@ export default function MeetingForm() {
     </div>
   );
 }
-
-    
-
-    
