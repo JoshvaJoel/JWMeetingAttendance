@@ -24,17 +24,23 @@ Chetpet Congregation
 
 ## 🔗 URL Parameters (Deep Linking)
 
-You can pre-fill the application by passing parameters in the URL. This is useful for connecting with other reporting tools.
+The application supports pre-filling via URL search parameters. This is highly useful for integrating with external reporting tools or creating bookmarks for specific congregations.
 
-**Available Parameters:**
-- `cong` or `congregation`: Congregation Name (e.g., `?cong=Chetpet%20Congregation`)
-- `date`: ISO Date format `YYYY-MM-DD` (e.g., `?date=2025-11-03`)
-- `hall`: Number present at the Hall
-- `zoom`: Number present on Zoom
-- `mode`: Meeting mode (`hall`, `zoom`, or `hall_zoom`)
-- `type`: Meeting type (`Midweek` or `Weekend`)
+### Available Parameters
 
-**Example with spaces:**
+| Parameter | Alias | Description | Example |
+| --- | --- | --- | --- |
+| `congregation` | `cong` | The name of the congregation. | `?cong=Chetpet` |
+| `date` | - | ISO Date format `YYYY-MM-DD`. | `?date=2025-11-03` |
+| `hall` | - | Attendance count at the Kingdom Hall. | `?hall=80` |
+| `zoom` | - | Attendance count on Zoom. | `?zoom=8` |
+| `mode` | - | Meeting mode: `hall`, `zoom`, or `hall_zoom`. | `?mode=hall_zoom` |
+| `type` | - | Meeting type: `Midweek` or `Weekend`. | `?type=Midweek` |
+
+### Handling Spaces and Special Characters
+When passing names with spaces, use `%20` or `+`. Most modern browsers will handle this automatically if you paste a link with actual spaces.
+
+**Full Example:**
 `https://attendance-app.web.app/?congregation=Chetpet%20Congregation&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
 
 ## 📁 Project Structure
@@ -42,7 +48,7 @@ You can pre-fill the application by passing parameters in the URL. This is usefu
 ```text
 ├── src/
 │   ├── app/             # Next.js App Router (pages and layouts)
-│   │   ├── globals.css  # Global Tailwind styles
+│   │   ├── globals.css  # Global Tailwind styles & Theme variables
 │   │   ├── layout.tsx   # Root layout with PWA and Analytics
 │   │   └── page.tsx     # Home page entry
 │   ├── components/      # React components
@@ -52,6 +58,8 @@ You can pre-fill the application by passing parameters in the URL. This is usefu
 │   │   └── install-pwa-button.tsx # PWA installation handler
 │   ├── hooks/           # Custom React hooks (use-toast)
 │   └── lib/             # Utilities and shared types
+├── public/              # Static assets (manifest.json, icons)
+└── next.config.ts       # Next.js configuration (PWA & Static Export)
 ```
 
 ## ⚙️ Features
@@ -61,7 +69,8 @@ You can pre-fill the application by passing parameters in the URL. This is usefu
 - **URL Pre-filling**: Support for deep links from external reporting tools.
 - **Real-time Updates**: The message updates instantly as you type.
 - **Privacy First**: All data remains local in the browser.
-- **PWA Ready**: Installable on mobile devices.
+- **PWA Ready**: Installable on mobile devices for offline-capable access.
+- **Theme Support**: Includes both Light and Dark modes.
 
 ## 🛠️ Tech Stack
 
