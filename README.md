@@ -41,7 +41,7 @@ The application supports pre-filling via URL search parameters. This is highly u
 When passing names with spaces, use `%20` or `+`. Most modern browsers will handle this automatically if you paste a link with actual spaces.
 
 **Full Example:**
-`https://attendance-app.web.app/?congregation=Chetpet%20Congregation&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
+`https://jw-attendance.pages.dev/?congregation=Chetpet%20Congregation&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
 
 ## 📁 Project Structure
 
@@ -77,7 +77,7 @@ When passing names with spaces, use `%20` or `+`. Most modern browsers will hand
 | Component | Description |
 | --- | --- |
 | **Next.js 15** | React Framework for the web. |
-| **React 19** | Core UI library. |
+| **React 18** | Core UI library (v18.3.1 for stability). |
 | **Tailwind CSS** | Styling engine. |
 | **ShadCN UI** | Accessible UI components. |
 | **Lucide React** | Icon library. |
