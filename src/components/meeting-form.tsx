@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { format, getDay } from "date-fns";
+import { format, getDay, parseISO } from "date-fns";
+import { useSearchParams } from "next/navigation";
 import {
   Calendar as CalendarIcon,
   PlusCircle,
@@ -90,6 +90,7 @@ const sectionLabels: Record<MessageSection, string> = {
 
 export default function MeetingForm() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
 
   const [congregationName, setCongregationName] = useState("");
   const [meetingMode, setMeetingMode] = useState<MeetingMode>("hall");
@@ -130,28 +131,59 @@ export default function MeetingForm() {
 
   useEffect(() => {
     setIsClient(true);
-    // Set date and theme only on client-side to avoid hydration mismatch
+    
     if (typeof window !== 'undefined') {
-      const today = new Date();
-      setDate(today);
-      
-      const day = getDay(today);
-      setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
-
+      // 1. Handle Theme
       const savedTheme = localStorage.getItem("theme") as Theme | null;
       if (savedTheme) {
         setTheme(savedTheme);
         if (savedTheme === 'dark') {
           document.documentElement.classList.add('dark');
         }
-      } else {
-        setTheme('light');
       }
-      // Set default meeting mode
-      setMeetingMode("hall");
+
+      // 2. Process URL Parameters (Prefilling)
+      const congParam = searchParams.get('cong');
+      const dateParam = searchParams.get('date');
+      const hallParam = searchParams.get('hall');
+      const zoomParam = searchParams.get('zoom');
+      const modeParam = searchParams.get('mode');
+      const typeParam = searchParams.get('type');
+
+      if (congParam) setCongregationName(congParam);
+      
+      if (dateParam) {
+        try {
+          const parsedDate = parseISO(dateParam);
+          if (!isNaN(parsedDate.getTime())) {
+            setDate(parsedDate);
+            const day = getDay(parsedDate);
+            setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
+          }
+        } catch (e) {
+          console.error("Invalid date parameter", e);
+        }
+      } else {
+        const today = new Date();
+        setDate(today);
+        const day = getDay(today);
+        setMeetingType(day === 0 || day === 6 ? "Weekend" : "Midweek");
+      }
+
+      if (hallParam) setHallAttendance(Number(hallParam));
+      if (zoomParam) setZoomAttendance(Number(zoomParam));
+      
+      if (modeParam && ["hall", "zoom", "hall_zoom"].includes(modeParam)) {
+        setMeetingMode(modeParam as MeetingMode);
+      } else {
+        setMeetingMode("hall");
+      }
+
+      if (typeParam && ["Midweek", "Weekend"].includes(typeParam)) {
+        setMeetingType(typeParam as MeetingType);
+      }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams]);
 
   const totalPublishers = useMemo(() => {
     return (publishersPresent || 0) + (publishersAbsent || 0);
@@ -164,7 +196,7 @@ export default function MeetingForm() {
       
       let modeEmoji = "";
       let modeText = "";
-      let zoomTotal = 0;
+      let zoomTotalValue = 0;
 
       switch(meetingMode) {
         case "hall":
@@ -174,16 +206,17 @@ export default function MeetingForm() {
         case "zoom":
           modeEmoji = "💻";
           modeText = "Zoom Attendance";
-          zoomTotal = zoomTableTotal;
+          zoomTotalValue = zoomTableTotal;
           break;
         case "hall_zoom":
           modeEmoji = "🏠+💻";
           modeText = "Kingdom Hall + Zoom Attendance";
-          zoomTotal = zoomAttendance;
+          zoomTotalValue = zoomAttendance;
           break;
       }
       
-      const header = `${congregationName.trim() ? `*${congregationName.trim()}*\n` : ''}${meetingEmoji} ${meetingType} Meeting - ${dateString}\n${modeEmoji} ${modeText}\n\n`;
+      const trimmedCong = congregationName.trim();
+      const header = `${trimmedCong ? `*${trimmedCong}*\n` : ''}${meetingEmoji} ${meetingType} Meeting - ${dateString}\n${modeEmoji} ${modeText}\n\n`;
 
       const sectionContents: Record<MessageSection, string> = {
         total: `*📊 Total Attendance: ${totalAttendance}*`,
@@ -192,7 +225,7 @@ export default function MeetingForm() {
       };
 
       if (meetingMode === "hall_zoom") {
-        sectionContents.list = `*📋 Attendance List:*\n🏠 Kingdom Hall: ${hallAttendance}\n💻 Zoom: ${zoomTotal}`;
+        sectionContents.list = `*📋 Attendance List:*\n🏠 Kingdom Hall: ${hallAttendance}\n💻 Zoom: ${zoomTotalValue}`;
       } else if (meetingMode === "zoom") {
         const filledAttendees = attendees
           .filter((p) => p.name.trim() !== "" && p.count > 0)
@@ -355,9 +388,6 @@ export default function MeetingForm() {
                       }
                       className="text-base"
                     />
-                    {person.name.trim() && (
-                      <p className="mt-1 text-base">{person.name.trim()}</p>
-                    )}
                   </TableCell>
                   <TableCell>
                     <Input
@@ -369,9 +399,6 @@ export default function MeetingForm() {
                       }
                       className="w-full text-base"
                     />
-                    {person.count > 0 && (
-                      <p className="mt-1 text-base">{person.count}</p>
-                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -455,7 +482,6 @@ export default function MeetingForm() {
         {showRearrange && (
           <div className="p-4 border rounded-lg space-y-2 animate-in fade-in-50">
               {sectionOrder.map((section, index) => {
-                  // Only show rearrange option if the section will have content
                   const showPublisher = includePublisherStats && (publishersPresent > 0 || publishersAbsent > 0);
                   const showList = meetingMode === 'hall_zoom' || (meetingMode === 'zoom' && attendees.some(p => p.name.trim() !== '' && p.count > 0));
 
@@ -494,7 +520,6 @@ export default function MeetingForm() {
   );
 
   if (!isClient) {
-    // Render a skeleton or null on the server to prevent hydration mismatch
     return null;
   }
 

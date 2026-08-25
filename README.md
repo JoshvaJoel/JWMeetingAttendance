@@ -22,6 +22,21 @@ Chetpet Congregation
 💻 Zoom: 8
 ```
 
+## 🔗 URL Parameters (Deep Linking)
+
+You can pre-fill the application by passing parameters in the URL. This is useful for connecting with other reporting tools.
+
+**Available Parameters:**
+- `cong`: Congregation Name (e.g., `?cong=Greenfield`)
+- `date`: ISO Date format `YYYY-MM-DD` (e.g., `?date=2025-11-03`)
+- `hall`: Number present at the Hall
+- `zoom`: Number present on Zoom
+- `mode`: Meeting mode (`hall`, `zoom`, or `hall_zoom`)
+- `type`: Meeting type (`Midweek` or `Weekend`)
+
+**Example:**
+`https://attendance-app.web.app/?cong=Chetpet&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
+
 ## ⚙️ Features
 
 - **WhatsApp Message Formatter**: Auto-generates clean messages with appropriate emojis.
@@ -42,29 +57,23 @@ Chetpet Congregation
 | **React 19** | Modern UI component library. |
 | **TypeScript** | Type-safe development. |
 | **Tailwind CSS** | Utility-first styling for a clean, responsive UI. |
-| **ShadCN UI** | Professionally designed accessible components. |
-| **Lucide React** | Beautiful and consistent iconography. |
+| **ShadCN UI** | Reusable accessible components. |
+| **Lucide React** | Consistent iconography. |
 
 ## 📁 Project Structure
 
 ```text
-├── public/              # Static assets (icons, manifest)
 ├── src/
-│   ├── ai/              # Genkit AI configuration (if applicable)
-│   ├── app/             # Next.js App Router (pages and layouts)
-│   │   ├── globals.css  # Global styles and Tailwind configuration
-│   │   ├── layout.tsx   # Root layout with fonts and metadata
-│   │   └── page.tsx     # Main application entry point
+│   ├── app/             # Next.js App Router
+│   │   ├── globals.css  # Global styles
+│   │   ├── layout.tsx   # Root layout
+│   │   └── page.tsx     # Home page entry
 │   ├── components/      # React components
-│   │   ├── ui/          # Reusable ShadCN UI components
-│   │   ├── icons/       # Custom SVG icons (e.g., WhatsApp)
-│   │   ├── meeting-form.tsx # Core logic for the attendance generator
-│   │   └── install-pwa-button.tsx # PWA installation handler
-│   ├── hooks/           # Custom React hooks (e.g., use-toast)
-│   └── lib/             # Utility functions and shared constants
-├── next.config.ts       # Next.js configuration
-├── package.json         # Project dependencies and scripts
-└── tailwind.config.ts   # Tailwind CSS theme customization
+│   │   ├── ui/          # ShadCN UI components
+│   │   ├── meeting-form.tsx # Main logic
+│   │   └── ...
+│   ├── hooks/           # Custom hooks
+│   └── lib/             # Utilities & types
 ```
 
 ## 🧩 Usage Instructions
@@ -73,11 +82,6 @@ Chetpet Congregation
 2. **Choose Mode**: Select "Kingdom Hall", "Zoom", or "Hall + Zoom".
 3. **Input Data**: Enter the attendance counts or names.
 4. **Copy & Share**: Click **Copy Message** or **Share to WhatsApp** to distribute the report instantly.
-
-## 👨‍💻 Developer Notes
-
-- The project uses `output: 'export'` in `next.config.ts` for static hosting compatibility.
-- The `MeetingForm` component is the heart of the application, handling all state and formatting logic.
 
 ## 🕊️ Spiritual Purpose
 
