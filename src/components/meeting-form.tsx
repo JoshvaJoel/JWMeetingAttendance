@@ -133,7 +133,6 @@ export default function MeetingForm() {
     setIsClient(true);
     
     if (typeof window !== 'undefined') {
-      // 1. Handle Theme
       const savedTheme = localStorage.getItem("theme") as Theme | null;
       if (savedTheme) {
         setTheme(savedTheme);
@@ -142,8 +141,6 @@ export default function MeetingForm() {
         }
       }
 
-      // 2. Process URL Parameters (Prefilling)
-      // Supporting both 'cong' and 'congregation'
       const congParam = searchParams.get('cong') || searchParams.get('congregation');
       const dateParam = searchParams.get('date');
       const hallParam = searchParams.get('hall');

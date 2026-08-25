@@ -27,54 +27,51 @@ Chetpet Congregation
 You can pre-fill the application by passing parameters in the URL. This is useful for connecting with other reporting tools.
 
 **Available Parameters:**
-- `cong` or `congregation`: Congregation Name (e.g., `?cong=Greenfield`)
+- `cong` or `congregation`: Congregation Name (e.g., `?cong=Chetpet%20Congregation`)
 - `date`: ISO Date format `YYYY-MM-DD` (e.g., `?date=2025-11-03`)
 - `hall`: Number present at the Hall
 - `zoom`: Number present on Zoom
 - `mode`: Meeting mode (`hall`, `zoom`, or `hall_zoom`)
 - `type`: Meeting type (`Midweek` or `Weekend`)
 
-**Example:**
-`https://attendance-app.web.app/?congregation=Chetpet&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
-
-## ⚙️ Features
-
-- **WhatsApp Message Formatter**: Auto-generates clean messages with appropriate emojis.
-- **Smart Layouts**: Supports three modes:
-  - 🏠 **Kingdom Hall only**
-  - 💻 **Zoom only** (with detailed attendee list)
-  - 🏠+💻 **Combined Zoom + Kingdom Hall**
-- **Real-time Updates**: The message updates instantly as you type.
-- **Publisher Reporting**: Optional section for congregation publisher statistics.
-- **Privacy First**: All data remains local in the browser; no personal data is transmitted or stored.
-- **PWA Ready**: Can be installed on mobile devices for offline-like access.
-
-## 🛠️ Tech Stack
-
-| Component | Description |
-| --- | --- |
-| **Next.js 15** | Core framework for performance and structure. |
-| **React 19** | Modern UI component library. |
-| **TypeScript** | Type-safe development. |
-| **Tailwind CSS** | Utility-first styling for a clean, responsive UI. |
-| **ShadCN UI** | Reusable accessible components. |
-| **Lucide React** | Consistent iconography. |
+**Example with spaces:**
+`https://attendance-app.web.app/?congregation=Chetpet%20Congregation&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
 
 ## 📁 Project Structure
 
 ```text
 ├── src/
-│   ├── app/             # Next.js App Router
-│   │   ├── globals.css  # Global styles
-│   │   ├── layout.tsx   # Root layout
+│   ├── app/             # Next.js App Router (pages and layouts)
+│   │   ├── globals.css  # Global Tailwind styles
+│   │   ├── layout.tsx   # Root layout with PWA and Analytics
 │   │   └── page.tsx     # Home page entry
 │   ├── components/      # React components
-│   │   ├── ui/          # ShadCN UI components
-│   │   ├── meeting-form.tsx # Main logic
-│   │   └── ...
-│   ├── hooks/           # Custom hooks
-│   └── lib/             # Utilities & types
+│   │   ├── ui/          # ShadCN UI components (Button, Input, etc.)
+│   │   ├── icons/       # Custom SVG icons (WhatsApp)
+│   │   ├── meeting-form.tsx # Main application logic and UI
+│   │   └── install-pwa-button.tsx # PWA installation handler
+│   ├── hooks/           # Custom React hooks (use-toast)
+│   └── lib/             # Utilities and shared types
 ```
+
+## ⚙️ Features
+
+- **WhatsApp Message Formatter**: Auto-generates clean messages with appropriate emojis.
+- **Smart Layouts**: Supports three modes (Hall, Zoom, Hybrid).
+- **URL Pre-filling**: Support for deep links from external reporting tools.
+- **Real-time Updates**: The message updates instantly as you type.
+- **Privacy First**: All data remains local in the browser.
+- **PWA Ready**: Installable on mobile devices.
+
+## 🛠️ Tech Stack
+
+| Component | Description |
+| --- | --- |
+| **Next.js 15** | React Framework for the web. |
+| **React 19** | Core UI library. |
+| **Tailwind CSS** | Styling engine. |
+| **ShadCN UI** | Accessible UI components. |
+| **Lucide React** | Icon library. |
 
 ## 🧩 Usage Instructions
 
