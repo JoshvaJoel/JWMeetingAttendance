@@ -143,7 +143,8 @@ export default function MeetingForm() {
       }
 
       // 2. Process URL Parameters (Prefilling)
-      const congParam = searchParams.get('cong');
+      // Supporting both 'cong' and 'congregation'
+      const congParam = searchParams.get('cong') || searchParams.get('congregation');
       const dateParam = searchParams.get('date');
       const hallParam = searchParams.get('hall');
       const zoomParam = searchParams.get('zoom');

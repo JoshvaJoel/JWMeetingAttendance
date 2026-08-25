@@ -27,7 +27,7 @@ Chetpet Congregation
 You can pre-fill the application by passing parameters in the URL. This is useful for connecting with other reporting tools.
 
 **Available Parameters:**
-- `cong`: Congregation Name (e.g., `?cong=Greenfield`)
+- `cong` or `congregation`: Congregation Name (e.g., `?cong=Greenfield`)
 - `date`: ISO Date format `YYYY-MM-DD` (e.g., `?date=2025-11-03`)
 - `hall`: Number present at the Hall
 - `zoom`: Number present on Zoom
@@ -35,7 +35,7 @@ You can pre-fill the application by passing parameters in the URL. This is usefu
 - `type`: Meeting type (`Midweek` or `Weekend`)
 
 **Example:**
-`https://attendance-app.web.app/?cong=Chetpet&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
+`https://attendance-app.web.app/?congregation=Chetpet&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
 
 ## ⚙️ Features
 
