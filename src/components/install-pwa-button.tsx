@@ -71,12 +71,13 @@ export default function InstallPwaButton() {
     });
   };
 
+  // Only show the button if the event has fired and the app isn't already installed
   if (!installEvent || isAppInstalled) {
     return null;
   }
 
   return (
-    <Button onClick={handleInstallClick} variant="outline" size="sm">
+    <Button onClick={handleInstallClick} variant="outline" size="sm" className="h-9">
       <Download className="mr-2 h-4 w-4" />
       Install App
     </Button>
