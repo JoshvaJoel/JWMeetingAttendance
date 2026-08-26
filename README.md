@@ -2,6 +2,8 @@
 
 A specialized web application designed to help congregation brothers easily generate formatted WhatsApp attendance messages for Kingdom Hall and Zoom meetings.
 
+**Official URL:** [https://jw-attendance.pages.dev/](https://jw-attendance.pages.dev/)
+
 ## 🏗️ Project Overview
 
 This app simplifies the process of recording and sharing meeting attendance reports in a clean, professional, and WhatsApp-ready format. It is a fully client-side application, ensuring privacy and speed.
@@ -42,6 +44,11 @@ When passing names with spaces, use `%20` or `+`. Most modern browsers will hand
 
 **Full Example:**
 `https://jw-attendance.pages.dev/?congregation=Chetpet%20Congregation&date=2025-11-03&hall=80&zoom=8&mode=hall_zoom`
+
+## 💻 GitHub Repository
+
+The source code for this application is open source and available on GitHub:
+[JoshvaJoel/JWMeetingAttendance](https://github.com/JoshvaJoel/JWMeetingAttendance)
 
 ## 📁 Project Structure
 

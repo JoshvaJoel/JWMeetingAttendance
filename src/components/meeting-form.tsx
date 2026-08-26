@@ -20,6 +20,8 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowDownUp,
+  Info,
+  Github,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -525,11 +527,36 @@ export default function MeetingForm() {
     <div className="w-full max-w-3xl space-y-8">
       <Card className="w-full shadow-lg">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="text-3xl font-headline">
               JW Meeting Attendance
             </CardTitle>
-            <InstallPwaButton />
+            <div className="flex items-center gap-2">
+              <InstallPwaButton />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Application info">
+                    <Info className="h-5 w-5 text-muted-foreground" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-4" align="end">
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium leading-tight">
+                      More information about this application:
+                    </p>
+                    <a 
+                      href="https://github.com/JoshvaJoel/JWMeetingAttendance" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-primary hover:underline font-semibold"
+                    >
+                      <Github className="h-4 w-4" />
+                      GitHub 🔗
+                    </a>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
           <CardDescription>
             A real-time, browser-only generator for WhatsApp attendance messages — updates instantly as you type and never stores any data.
