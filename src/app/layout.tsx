@@ -28,6 +28,19 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
           rel="stylesheet"
         />
+        
+        {/* Global PWA Install Prompt Capture */}
+        <Script id="pwa-install-capture" strategy="beforeInteractive">
+          {`
+            window.addEventListener('beforeinstallprompt', (e) => {
+              e.preventDefault();
+              window.deferredPrompt = e;
+              // Trigger a custom event to notify components
+              window.dispatchEvent(new Event('pwa-prompt-available'));
+            });
+          `}
+        </Script>
+
         {/* Google tag (gtag.js) */}
         <Script
           async
