@@ -288,9 +288,28 @@ export default function MeetingForm() {
     field: "name" | "count",
     value: string | number
   ) => {
-    setAttendees(
-      attendees.map((p) => (p.id === id ? { ...p, [field]: value } : p))
+    let updatedValue = value;
+    if (field === "name" && typeof value === "string" && value.length > 0) {
+      updatedValue = value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    const newAttendees = attendees.map((p) =>
+      p.id === id ? { ...p, [field]: updatedValue } : p
     );
+
+    // Auto-add 2 rows if editing the name in the last row and it's not empty
+    const isLastRow = newAttendees[newAttendees.length - 1].id === id;
+    if (
+      isLastRow &&
+      field === "name" &&
+      typeof updatedValue === "string" &&
+      updatedValue.trim() !== ""
+    ) {
+      newAttendees.push({ id: Date.now() + 1, name: "", count: 0 });
+      newAttendees.push({ id: Date.now() + 2, name: "", count: 0 });
+    }
+
+    setAttendees(newAttendees);
   };
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
@@ -570,7 +589,11 @@ export default function MeetingForm() {
                 id="congregation"
                 placeholder="e.g., Greenfield Congregation"
                 value={congregationName}
-                onChange={(e) => setCongregationName(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const capitalized = val.length > 0 ? val.charAt(0).toUpperCase() + val.slice(1) : val;
+                  setCongregationName(capitalized);
+                }}
                 className="text-base"
                 autoComplete="organization"
               />
