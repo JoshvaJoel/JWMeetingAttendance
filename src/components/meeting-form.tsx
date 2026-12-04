@@ -311,6 +311,30 @@ export default function MeetingForm() {
 
     setAttendees(newAttendees);
   };
+
+  const handleKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    index: number,
+    field: "name" | "count"
+  ) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const direction = e.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = index + direction;
+
+      if (nextIndex >= 0 && nextIndex < attendees.length) {
+        e.preventDefault();
+        const container = document.querySelector('[data-zoom-table="true"]');
+        if (container) {
+          const inputs = container.querySelectorAll<HTMLInputElement>(
+            `input[data-field="${field}"]`
+          );
+          if (inputs[nextIndex]) {
+            inputs[nextIndex].focus();
+          }
+        }
+      }
+    }
+  };
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setIsDatePickerOpen(false);
@@ -375,7 +399,7 @@ export default function MeetingForm() {
   };
 
   const renderZoomTable = () => (
-     <>
+     <div data-zoom-table="true">
         <div className="flex items-center justify-start gap-2 py-4">
             <Button onClick={() => sortAttendees('asc')} variant="outline" size="icon" aria-label="Sort A-Z">
                 <ArrowDownAZ className="h-4 w-4" />
@@ -402,9 +426,11 @@ export default function MeetingForm() {
                     <Input
                       placeholder="Family name or individual"
                       value={person.name}
+                      data-field="name"
                       onChange={(e) =>
                         handleAttendeeChange(person.id, "name", e.target.value)
                       }
+                      onKeyDown={(e) => handleKeyDown(e, index, "name")}
                       className="text-base"
                     />
                   </TableCell>
@@ -413,9 +439,11 @@ export default function MeetingForm() {
                       type="number"
                       min="0"
                       value={person.count || ''}
+                      data-field="count"
                       onChange={(e) =>
                         handleAttendeeChange(person.id, "count", Number(e.target.value))
                       }
+                      onKeyDown={(e) => handleKeyDown(e, index, "count")}
                       className="w-full text-base"
                     />
                   </TableCell>
@@ -443,7 +471,7 @@ export default function MeetingForm() {
             Total Zoom: {zoomTableTotal}
           </div>
         </div>
-      </>
+      </div>
   );
 
   const renderPublisherStats = () => (
